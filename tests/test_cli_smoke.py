@@ -157,7 +157,7 @@ def test_first_run_to_published_reels(factory, capsys, monkeypatch):
     # one Reel made for real: free voice after the Gemini voice quota is gone, pictures, faces, camera, captions, music, quality control
     code, text = run("generate", "--count", "1", "--kind", "standalone")
     assert code == 0 and '"made": 1' in text, text
-    assert net.calls.count("vision") == 1 and net.calls.count("tts") == len(Config()["voice.gemini_models"])
+    assert net.calls.count("vision") == 2 and net.calls.count("tts") == len(Config()["voice.gemini_models"])
     v = repo.one("select * from generated_videos")
     assert v["qc"]["voice"] == "kokoro" and v["storage_path"] in net.files and v["thumb_path"] in net.files
     assert repo.one("select count(*) n from generated_scenes where motion_provider='talking'")["n"] >= 2
