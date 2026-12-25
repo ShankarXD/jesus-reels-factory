@@ -28,8 +28,8 @@ publishing:
 
 story:
   format: dialogue                  # dialogue (present day, two people talking) | narrated (voice-over storytelling)
-  min_words: 85                     # for narrated use about 95-145 words
-  max_words: 118
+  min_words: 78                     # for narrated use about 95-145 words
+  max_words: 106
   scenes: [10, 16]
   max_pictures: 11                  # different pictures per Reel; the rest are cuts back to an earlier framing
   max_silent_scenes: 3
