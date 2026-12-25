@@ -379,16 +379,25 @@ def test_gemini_request_and_whole_conversation(gemini_cfg, tmp_path):
     tl = vg.build_timeline(gemini_cfg, http(h), scenes(), VOICES, tmp_path)
     assert tl.provider == "gemini" and not FakeKokoro.said
     assert [w.text for w in tl.words] == " ".join(TEXTS).split() and [w.speaker for w in tl.words if w.line == 3] == ["jesus"] * 2
-    assert len(seen) == 2                                                       # three people: one pair, then the third alone
+    assert len(seen) == 1                                                       # three people, one performance
     url, key, body = seen[0]
     assert url == vg.GeminiVoice.URL and key == "test-key" and "test-key" not in url
     assert set(body) == {"model", "input", "generation_config"} and body["model"] == "m1"
-    assert body["generation_config"] == {"speech_config": {"speakers": [{"speaker": "ray", "voice": "Algenib"}, {"speaker": "sam", "voice": "Puck"}]}}
+    assert body["generation_config"] == {"speech_config": {"speakers": [{"speaker": "ray", "voice": "Algenib"}, {"speaker": "sam", "voice": "Puck"}, {"speaker": "jesus", "voice": "Achird"}]}}
     (turn,), ray = body["input"], body["input"][0]["content"][0]
-    assert turn["type"] == "user_input" and [t["annotations"][0]["speaker"] for t in turn["content"]] == ["ray", "sam", "ray", "ray"]
+    assert turn["type"] == "user_input" and [t["annotations"][0]["speaker"] for t in turn["content"]] == ["ray", "sam", "ray", "jesus", "ray"]
     assert ray["type"] == "text" and ray["text"].startswith(TEXTS[0]) and ray["annotations"][0]["type"] == "speech_metadata" and "tired" in ray["annotations"][0]["style"]
     assert "natural" in turn["content"][1]["annotations"][0]["style"]
-    assert [s["speaker"] for s in seen[1][2]["generation_config"]["speech_config"]["speakers"]] == ["jesus"]
+
+
+@needs_ffmpeg
+def test_a_monologue_still_names_two_speakers(gemini_cfg):
+    seen = []
+
+    def h(r):
+        seen.append(json.loads(r.content)["generation_config"]["speech_config"]["speakers"])
+        return acted(r)
+    assert len(vg.GeminiVoice(gemini_cfg, http(h)).perform(LINES[:1], {"ray": "Algenib"})) == 1 and len(seen[0]) == 2
 
 
 @needs_ffmpeg
@@ -403,15 +412,10 @@ def test_gemini_tries_the_next_model(gemini_cfg):
 
 
 @needs_ffmpeg
-@pytest.mark.parametrize("why", ["quota", "retired", "empty", "garbage", "silence", "mismatch", "second request"])
+@pytest.mark.parametrize("why", ["quota", "retired", "empty", "garbage", "silence", "mismatch"])
 def test_kokoro_takes_over_the_whole_reel(gemini_cfg, tmp_path, why):
     def h(r):
-        single = len(json.loads(r.content)["input"][0]["content"]) == 1
-        if why == "second request":
-            return httpx.Response(429, text="quota") if single else acted(r)
-        if why == "silence":                                                    # only the third person's own take is silent
-            return reply(wav_bytes(np.zeros(SR))) if single else acted(r)
-        return {"quota": httpx.Response(429, text="quota"), "retired": httpx.Response(404, text="no such model"), "empty": httpx.Response(200, json={"steps": []}),
+        return {"silence": reply(wav_bytes(np.zeros(SR))), "quota": httpx.Response(429, text="quota"), "retired": httpx.Response(404, text="no such model"), "empty": httpx.Response(200, json={"steps": []}),
                 "garbage": reply(b"not audio"), "mismatch": reply(wav_bytes(tone(2)))}[why]
     tl = vg.build_timeline(gemini_cfg, http(h), scenes(), VOICES, tmp_path)
     assert tl.provider == "kokoro" and FakeKokoro.said == TEXTS                  # every line, not only the missing ones

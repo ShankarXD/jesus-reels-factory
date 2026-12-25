@@ -41,7 +41,8 @@ class KokoroVoice:
 
 
 class GeminiVoice:
-    """Free acted voices. The whole conversation is performed in one request per pair of speakers, so people react to each other."""
+    """Free acted voices. The whole conversation is performed in one request, so people react to each other.
+    The service takes 2 to 10 speakers per request."""
     name = "gemini"
     URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 
@@ -49,16 +50,12 @@ class GeminiVoice:
         self.cfg, self.http, self.key = cfg, http, cfg.env("GEMINI_API_KEY", True)
 
     def perform(self, lines, voice_of) -> list[tuple]:
-        people, out = list(dict.fromkeys(ln["speaker"] for ln in lines)), [None] * len(lines)
-        for k in range(0, len(people), 2):
-            pair = people[k:k + 2]
-            idx = [i for i, ln in enumerate(lines) if ln["speaker"] in pair]
-            audio, sr = self._request([lines[i] for i in idx], pair, voice_of)
-            for i, part in zip(idx, split_takes(audio, sr, [lines[i]["text"] for i in idx])):
-                out[i] = (part, sr)
-        return out
+        people = list(dict.fromkeys(ln["speaker"] for ln in lines))
+        speakers = [(p, voice_of[p]) for p in people] + ([("listener", "Kore")] if len(people) == 1 else [])
+        audio, sr = self._request(lines, speakers)
+        return [(part, sr) for part in split_takes(audio, sr, [ln["text"] for ln in lines])]
 
-    def _request(self, lines, pair, voice_of):
+    def _request(self, lines, speakers):
         turns = [{"type": "text", "text": ln["text"] + " <short pause>",
                   "annotations": [{"type": "speech_metadata", "speaker": ln["speaker"], "style": f"{ln.get('emotion') or 'natural'}, real film dialogue, not read aloud"}]} for ln in lines]
         last: Exception = QuotaError("no Gemini voice model configured")
@@ -66,7 +63,7 @@ class GeminiVoice:
             try:
                 d = self.http.request("gemini", f"tts:{m}", "POST", self.URL, headers={"x-goog-api-key": self.key}, retries=1, json={
                     "model": m, "input": [{"type": "user_input", "content": turns}],
-                    "generation_config": {"speech_config": {"speakers": [{"speaker": p, "voice": voice_of[p]} for p in pair]}}}).json()
+                    "generation_config": {"speech_config": {"speakers": [{"speaker": p, "voice": v} for p, v in speakers]}}}).json()
                 data = next((c["data"] for st in d.get("steps", []) for c in st.get("content", []) if c.get("data")), None)
                 if data:
                     return _decode(base64.b64decode(data)), SR
