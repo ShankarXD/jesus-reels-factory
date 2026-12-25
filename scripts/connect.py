@@ -88,7 +88,8 @@ def main():
                        "Supabase did not accept that key. It must be the secret key, not the publishable one.")
         for n, v in (("DATABASE_URL", dsn), ("SUPABASE_URL", url), ("SUPABASE_SERVICE_ROLE_KEY", key)):
             save(n, v)
-    if step("4 of 4: the Facebook Page", ["META_PAGE_ID", "META_PAGE_ACCESS_TOKEN"]):
+    if step("4 of 4: the Facebook Page", ["META_PAGE_ID", "META_PAGE_ACCESS_TOKEN"]) and input(
+            "Is your own Facebook account already a manager of the Page? Press Enter for yes, or type s to do this step later: ").strip().lower() != "s":
         run("open", f"https://developers.facebook.com/tools/explorer/{APP}/")
         tok = lambda v: v.startswith("EAA") and " " not in v and len(v) >= 60  # noqa: E731
         t = ask_copy('Press "Generate Access Token", choose "Edit settings", tick the new Page and LEAVE your other Pages ticked. Also add the permission read_insights if you want statistics. '
