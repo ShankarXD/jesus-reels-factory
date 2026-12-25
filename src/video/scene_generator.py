@@ -24,7 +24,7 @@ def compose_prompt(scene: dict, cast: dict[str, dict], locations: dict[str, str]
     for c in visible:
         text = re.sub(rf"\b{re.escape(c['key'])}\b", c["name"], text)
     who = " ".join(f"{c['name']} is {clean(c['visual_dna'])}." if c["key"] != "jesus" else f"{clean(c['visual_dna'])}." for c in visible)
-    refs = " ".join(f"Reference image {i} shows {cast[k]['name']}: keep exactly the same face, hair, build and clothing." for i, k in enumerate(with_refs))
+    refs = " ".join(f"Reference image {i} shows {cast[k]['name']}: keep exactly the same face, skin color, hair, build and clothing colors." for i, k in enumerate(with_refs))
     toon = cartoon(style)
     return clean(f"{style['style']}. {toon} SCENE: {text} CHARACTERS: {who or 'No people in the frame.'} {refs} "
                  f"PLACE: {locations.get(scene['location'], '')} Time: {scene['time_of_day']}. Mood: {scene['mood']}. "
@@ -34,7 +34,8 @@ def compose_prompt(scene: dict, cast: dict[str, dict], locations: dict[str, str]
 def cartoon(style: dict) -> str:
     """Without this the picture model slips into photographs as soon as a place or an older face is described in detail."""
     return (f"Every person is {style.get('medium', 'a stylized 3D cartoon character')}: oversized head, large expressive cartoon eyes, exaggerated simple features, "
-            "clearly an animated cartoon and never a real human.")
+            "clearly an animated cartoon and never a real human. Skin keeps its natural warm color in every light and every emotion, never white, gray or chalky. "
+            "Every sign, shopfront, screen, label, book and sheet of paper is blank or shows only simple shapes and color.")
 
 
 def portrait_prompt(c: dict, style: dict) -> str:
