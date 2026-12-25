@@ -1,6 +1,5 @@
 """One-time connection on your Mac: python3 scripts/connect.py OWNER/REPO
 You copy each key, it goes straight into GitHub's secret store. Nothing is shown, logged or saved on this computer."""
-import getpass
 import json
 import os
 import re
