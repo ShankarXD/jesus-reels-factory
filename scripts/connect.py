@@ -2,6 +2,7 @@
 You copy each key, it goes straight into GitHub's secret store. Nothing is shown, logged or saved on this computer."""
 import getpass
 import json
+import os
 import re
 import subprocess
 import sys
@@ -30,13 +31,18 @@ def call(url, headers=(), method="GET", form=None):
         return {}
 
 
-def ask_copy(text, ok, hint="That did not look right."):
-    input(text + "\nWhen it is copied, press Enter here (no need to paste). ")
-    v = run("pbpaste").stdout.strip()
-    while not ok(v):
-        v = getpass.getpass(hint + " Copy it again and paste it here (it stays hidden), or press Enter to stop: ").strip()
-        if not v:
+def ask_copy(text, ok, hint="That did not look right.", find=None):
+    """`find` picks the needed part out of a longer copied text."""
+    print(text)
+    while True:
+        if input("When it is copied, press Enter here (no need to paste), or type stop: ").strip().lower() == "stop":
             sys.exit("Stopped. Finished steps are saved. Run this again any time.")
+        v = run("pbpaste").stdout.strip()
+        if find and (m := re.search(find, v)):
+            v = m[0]
+        if ok(v):
+            break
+        print("  " + hint + " Copy it again.")
     run("pbcopy", input="")
     return v
 
@@ -73,19 +79,27 @@ def main():
         save("CLOUDFLARE_ACCOUNT_ID", account)
         save("CLOUDFLARE_API_TOKEN", token)
     if step("3 of 4: Supabase, the memory and video storage (free)", ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]):
-        run("open", "https://supabase.com/dashboard/new/_")
-        input("Create a project (any name, region East US). Let it generate a database password and keep that password. When the project is ready, press Enter. ")
-        dsn = ask_copy('At the top press "Connect", open "Transaction pooler" and copy the address that starts with postgresql://', lambda v: re.match(r"postgres(ql)?://postgres\.[a-z0-9]+:.*:6543/", v),
-                       "It must be the Transaction pooler address (port 6543).")
+        dsn = os.environ.get("SUPABASE_ADDRESS", "")
+        if dsn:
+            print("Your project's address is already known.")
+        else:
+            run("open", "https://supabase.com/dashboard/new/_")
+            input("Create a project (any name). Let it generate a database password and keep that password. When the project is ready, press Enter. ")
+            address = r"postgres(ql)?://postgres\.[a-z0-9]+:\S*@[a-z0-9.-]+:6543/postgres"
+            dsn = ask_copy('At the top press "Connect", then "Direct", choose "Transaction pooler" and copy the address that starts with postgresql://',
+                           lambda v: re.fullmatch(address, v), "It must be the Transaction pooler address (port 6543).", address)
         ref = re.match(r"postgres(?:ql)?://postgres\.([a-z0-9]+):", dsn)[1]
         if "[YOUR-PASSWORD]" in dsn:
-            pw = getpass.getpass("Paste the database password (it stays hidden): ").strip()
+            run("open", f"https://supabase.com/dashboard/project/{ref}/database/settings")
+            pw = ask_copy('Copy the DATABASE PASSWORD. If you did not keep it, press "Reset database password" in the page that opened, generate a new one, copy it, and confirm.',
+                          lambda v: 8 <= len(v) <= 100 and not re.search(r"\s|://|^sb_|^eyJ", v), "That does not look like a password.")
             dsn = dsn.replace("[YOUR-PASSWORD]", urllib.parse.quote(pw, safe=""))
         run("open", f"https://supabase.com/dashboard/project/{ref}/settings/api-keys")
         url = f"https://{ref}.supabase.co"
         key = ask_copy("In the page that opened copy the SECRET key (sb_secret_...) or, under Legacy keys, the service_role key.",
                        lambda v: (v.startswith("sb_secret_") or v.startswith("eyJ")) and isinstance(call(f"{url}/storage/v1/bucket", [f"apikey: {v}", f"Authorization: Bearer {v}"]), list),
-                       "Supabase did not accept that key. It must be the secret key, not the publishable one.")
+                       "Supabase did not accept that key. It must be the secret key, not the publishable one.",
+                       r"sb_secret_[A-Za-z0-9_-]+|eyJ[\w-]+\.[\w-]+\.[\w-]+")
         for n, v in (("DATABASE_URL", dsn), ("SUPABASE_URL", url), ("SUPABASE_SERVICE_ROLE_KEY", key)):
             save(n, v)
     if step("4 of 4: the Facebook Page", ["META_PAGE_ID", "META_PAGE_ACCESS_TOKEN"]) and input(
