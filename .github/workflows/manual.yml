@@ -6,7 +6,7 @@ on:
         description: What to do
         type: choice
         default: status
-        options: [status, schedule, doctor, bootstrap, generate, publish, approve, reject, retry, allow-order, abandon, mark-live, mark-not-live, set-mode-auto, set-mode-approval, set-mode-queue_only, resume-publishing]
+        options: [status, preview, schedule, doctor, bootstrap, generate, publish, approve, reject, retry, allow-order, abandon, mark-live, mark-not-live, set-mode-auto, set-mode-approval, set-mode-queue_only, resume-publishing]
       kind:
         description: Story type (generate only)
         type: choice
@@ -52,3 +52,6 @@ jobs:
             *) args=("$ACTION");;
           esac
           python -m src.cli "${args[@]}"
+      - if: inputs.action == 'preview'
+        uses: actions/upload-artifact@v4
+        with: {name: preview, path: out/, retention-days: 1}

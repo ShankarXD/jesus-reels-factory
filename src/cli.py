@@ -152,6 +152,7 @@ def main(argv=None) -> int:
     g = s.add_parser("generate")
     g.add_argument("--count", type=int)
     g.add_argument("--kind", choices=["standalone", "series"])
+    s.add_parser("preview")
     b = s.add_parser("publish")
     b.add_argument("--force", action="store_true", help="ignore the time slots (never the order, limits or duplicate protection)")
     b.add_argument("--episode")
@@ -175,6 +176,17 @@ def main(argv=None) -> int:
             r = app.pipeline().run(a.count, a.kind)
             print(redact(json.dumps(r, default=str)))
             return 1 if r["made"] == 0 and r.get("failed_attempts") else 0
+        elif a.cmd == "preview":                  # newest unpublished Reel -> out/, which the manual workflow offers as a download
+            from pathlib import Path
+            r = app.repo.one("""select v.storage_path, v.thumb_path, e.title, e.caption from generated_videos v join episodes e on e.id=v.episode_id
+                                join content_queue q on q.episode_id=e.id where q.status<>'published' and v.purged_at is null order by v.created_at desc limit 1""")
+            if not r:
+                print("nothing to preview")
+                return 0
+            app.storage().download(r["storage_path"], Path("out/reel.mp4"))
+            app.storage().download(r["thumb_path"], Path("out/cover.jpg"))
+            Path("out/caption.txt").write_text(r["title"] + "\n\n" + r["caption"], encoding="utf-8")
+            print("ready:", r["title"])
         elif a.cmd == "publish":
             print(redact(json.dumps(app.publisher().run(force=a.force, episode_id=a.episode), default=str)))
         elif a.cmd == "recover":
