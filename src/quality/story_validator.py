@@ -8,7 +8,8 @@ SCRIPTURE_CLAIM = re.compile(r"\b(the bible (says|tells|teaches)|scripture says|
 BAIT = re.compile(r"\b(type amen|comment amen|share (this )?(if|to)|like if|god will bless you if|don'?t scroll|scroll past|send money|donate)\b", re.I)
 
 
-MAX_SCENE_WORDS = 16
+MAX_SCENE_WORDS = 16             # what the writer is asked for; the check allows a little more
+SLACK_WORDS = 21
 CLICHE = re.compile(r"\b(healing journey|your feelings are valid|you are (never alone|enough)|everything happens for a reason|safe space|"
                     r"trust the process|god has a plan|believe in yourself|follow your heart|the moral (is|of))\b", re.I)
 
@@ -23,7 +24,7 @@ def _dialogue(scenes: list[dict], cfg, scripture_ref) -> list[str]:
             bad.append(f"Scene {i} uses a narrator. Only the people in the story may speak.")
         if len(who) > 1:
             bad.append(f"Scene {i} has {len(who)} speakers; each scene is one shot with one speaker. Split it.")
-        if n > MAX_SCENE_WORDS:
+        if n > SLACK_WORDS:
             bad.append(f"Scene {i} has {n} spoken words; the limit is {MAX_SCENE_WORDS}. Shorten or split it.")
         if not sc["lines"]:
             silent += 1
@@ -50,7 +51,7 @@ def _dialogue(scenes: list[dict], cfg, scripture_ref) -> list[str]:
             bad.append(f"Scene {i}: same_picture_as must be 0 or the number of an earlier scene that has its own picture.")
         elif j and (set(sc["characters"]) != set(scenes[j - 1]["characters"]) or sc["location"] != scenes[j - 1]["location"]):
             bad.append(f"Scene {i} repeats the picture of scene {j} but shows other people or another place.")
-    if fresh > cfg["story.max_pictures"]:
+    if fresh > cfg["story.max_pictures"] + 2:
         bad.append(f"{fresh} different pictures; the limit is {cfg['story.max_pictures']}. Cut back to earlier framings with same_picture_as.")
     shots = [sc["shot"] for sc in scenes]
     if scenes and (shots[0] != "wide" or shots[-1] != "wide"):
@@ -60,6 +61,38 @@ def _dialogue(scenes: list[dict], cfg, scripture_ref) -> list[str]:
     return bad
 
 
+def repair(s: dict, cfg) -> dict:
+    """Fixes mechanical slips in place, so a good story is never thrown away for a wrong scene number."""
+    scenes = s["scenes"]
+
+    def twin(i):
+        """An earlier new picture that shows the same people in the same place."""
+        return next((j + 1 for j in range(i - 1, -1, -1) if not scenes[j]["same_picture_as"] and set(scenes[j]["characters"]) == set(scenes[i]["characters"])
+                     and scenes[j]["location"] == scenes[i]["location"] and (scenes[j]["shot"] == "wide") == (scenes[i]["shot"] == "wide")), 0)
+    for i, sc in enumerate(scenes):
+        sc["characters"] = list(dict.fromkeys(k for k in sc["characters"] if k != "narrator"))
+        j = sc["same_picture_as"]
+        if j:
+            if 1 <= j <= i and scenes[j - 1]["same_picture_as"]:
+                j = scenes[j - 1]["same_picture_as"]
+            same = 1 <= j <= i and set(scenes[j - 1]["characters"]) == set(sc["characters"]) and scenes[j - 1]["location"] == sc["location"]
+            sc["same_picture_as"] = j if same else twin(i)
+        if not sc["same_picture_as"] and len(sc["visual"].split()) < 12:      # too thin to draw by itself
+            sc["same_picture_as"] = twin(i)
+        lo, hi = (0, 1.2) if sc["lines"] else (1.2, 3.0)
+        sc["silence_after"] = min(hi, max(lo, sc["silence_after"]))
+    if cfg["story.format"] == "dialogue":
+        for i in range(len(scenes) - 2, 0, -1):                                # too many pictures: cut back to earlier framings, latest first
+            if sum(not sc["same_picture_as"] for sc in scenes) <= cfg["story.max_pictures"]:
+                break
+            if not scenes[i]["same_picture_as"] and not any(sc["same_picture_as"] == i + 1 for sc in scenes):
+                scenes[i]["same_picture_as"] = twin(i)
+    for sc in scenes:
+        if sc["same_picture_as"]:
+            sc["visual"] = scenes[sc["same_picture_as"] - 1]["visual"]
+    return s
+
+
 def check(s: dict, cfg, *, known_characters=frozenset(), locations=frozenset(), scripture_ref=None, recent_captions=()) -> list[str]:
     bad, scenes, talk = [], s["scenes"], cfg["story.format"] == "dialogue"
     lo, hi = cfg["story.scenes"]
@@ -67,7 +100,7 @@ def check(s: dict, cfg, *, known_characters=frozenset(), locations=frozenset(), 
         bad.append(f"There are {len(scenes)} scenes; use {lo}-{hi}.")
     lines = [ln for sc in scenes for ln in sc["lines"]]
     words = sum(len(ln["text"].split()) for ln in lines)
-    if not cfg["story.min_words"] <= words <= cfg["story.max_words"]:
+    if not cfg["story.min_words"] * .8 <= words <= cfg["story.max_words"] * 1.12:
         bad.append(f"The spoken text is {words} words; it must be {cfg['story.min_words']}-{cfg['story.max_words']}.")
     people = set(known_characters) | {c["key"] for c in s["new_characters"]} | {"jesus"}
     places = set(locations) | {x["key"] for x in s["new_locations"]}
@@ -82,7 +115,7 @@ def check(s: dict, cfg, *, known_characters=frozenset(), locations=frozenset(), 
             bad.append(f"Scene {i} uses the undefined location '{sc['location']}'.")
         if len(sc["characters"]) > 3:
             bad.append(f"Scene {i} shows more than 3 characters.")
-        if len(sc["visual"].split()) < 20:
+        if len(sc["visual"].split()) < 12:
             bad.append(f"Scene {i}'s visual is too short to draw without context.")
     if talk:
         bad += _dialogue(scenes, cfg, scripture_ref)

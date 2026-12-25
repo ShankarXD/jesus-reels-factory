@@ -84,7 +84,7 @@ class GeminiLLM(LLM):
             for _ in range(2):
                 try:
                     r = self.http.request("gemini", f"{role}:{model}", "POST", f"{self.BASE}/{model}:generateContent",
-                                          headers={"x-goog-api-key": self.key}, json=self._body(schema, system, prompt), retries=2)
+                                          headers={"x-goog-api-key": self.key}, json=self._body(schema, system, prompt), retries=2, timeout=300)
                     return self._read(r.json(), schema)
                 except PermanentError as e:
                     if not self.legacy and "HTTP 400" in str(e) and re.search(r"responseFormat|response_format|Unknown name", str(e)):
@@ -96,7 +96,7 @@ class GeminiLLM(LLM):
                 except (QuotaError, TransientError) as e:
                     last = e
                 break
-            log.info("%s unavailable, trying the next model", model)
+            log.info("%s skipped (%s), trying the next model", model, " ".join(str(last).split())[:260])
         raise last if last else PermanentError("no Gemini model configured")
 
     @staticmethod

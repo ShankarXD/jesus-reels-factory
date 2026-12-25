@@ -131,6 +131,7 @@ Avoid being similar to these recent stories: {json.dumps(recent[:40], ensure_asc
             draft["hook"] = hook or ""
             if kind == "series":               # known people keep their stored look; only truly new ones are added
                 draft["new_characters"] = [c for c in draft["new_characters"] if c["key"] not in known]
+            story_validator.repair(draft, self.cfg)
             problems += story_validator.check(draft, self.cfg, known_characters=known, locations=set((bible or {}).get("locations", {})),
                                               scripture_ref=scripture, recent_captions=recent_captions)
             if not problems:

@@ -36,7 +36,7 @@ story:
   max_jesus_share: 0.45             # Jesus listens more than he talks
   duration: [38, 60]
   hard_duration: [30, 75]           # quality control rejects anything outside this
-  max_revisions: 2
+  max_revisions: 3
   min_review_score: 7
 
 llm:

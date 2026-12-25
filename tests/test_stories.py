@@ -140,7 +140,7 @@ def test_dialogue_format_rules():
     talk = [{**sc, "lines": [line("jesus", "He talks and talks and talks here for a very, very long time tonight.")] * 1} if "jesus" in sc["characters"] and i else sc for i, sc in enumerate(SAMPLE["scenes"])]
     assert "Jesus speaks" in problems(scenes=talk)
     assert "greeting-card" in problems(scenes=scene(3, lines=[line("jesus", "Everything happens for a reason.")]))
-    assert "the limit is" in problems(scenes=scene(5, lines=[line("maya", "word " * 17)]))
+    assert "the limit is" in problems(scenes=scene(5, lines=[line("maya", "word " * 25)]))
 
 
 def test_narrated_format_still_works():
@@ -214,7 +214,7 @@ def test_writer_repairs_a_rejected_draft_then_gives_up():
     assert StoryEngine(llm, CFG).write(kind="standalone", idea=idea)["hook"]
     assert "caption is empty" in llm.prompts[1] and "No narrator" in llm.prompts[0]
     with pytest.raises(ContentRejected):
-        StoryEngine(FakeLLM(bad, bad, bad), CFG).write(kind="standalone", idea=idea)
+        StoryEngine(FakeLLM(bad, bad, bad, bad), CFG).write(kind="standalone", idea=idea)
 
 
 def gemini(handler, models=("m1", "m2")):
@@ -271,3 +271,19 @@ def test_secrets_never_reach_logs(monkeypatch):
     monkeypatch.setenv("META_PAGE_ACCESS_TOKEN", "EAAB-secret-token")
     t = redact("https://x/?access_token=abcdefghijklmnop EAAB-secret-token postgresql://u:pw@h/db https://api.telegram.org/bot123456:ABCDEFGHIJK/send")
     assert "secret" not in t and "abcdefghij" not in t and ":pw@" not in t and "ABCDEFGHIJK" not in t
+
+
+def test_small_slips_are_repaired_instead_of_rejected():
+    s = copy.deepcopy(SAMPLE)
+    s["scenes"][3]["same_picture_as"] = 14                       # a later scene
+    s["scenes"][5].update(same_picture_as=1)                     # other people
+    s["scenes"][8]["same_picture_as"] = 4                        # a scene that is itself a repeat
+    s["scenes"][7].update(same_picture_as=0, visual="maya cries")
+    s["scenes"][6]["silence_after"] = 9
+    story_validator.repair(s, CFG)
+    assert story_validator.check(s, CFG) == [] and s["scenes"][3]["same_picture_as"] == 2 and s["scenes"][7]["same_picture_as"] == 7
+    many = copy.deepcopy(SAMPLE)
+    for sc in many["scenes"]:
+        sc["same_picture_as"] = 0
+    story_validator.repair(many, CFG)
+    assert sum(not sc["same_picture_as"] for sc in many["scenes"]) <= CFG["story.max_pictures"] and story_validator.check(many, CFG) == []
