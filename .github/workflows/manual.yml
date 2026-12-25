@@ -1,0 +1,54 @@
+name: Manual control
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        default: status
+        options: [status, schedule, doctor, bootstrap, generate, publish, approve, reject, retry, allow-order, abandon, mark-live, mark-not-live, set-mode-auto, set-mode-approval, set-mode-queue_only, resume-publishing]
+      kind:
+        description: Story type (generate only)
+        type: choice
+        default: automatic
+        options: [automatic, standalone, series]
+      count: {description: How many Reels (generate only), default: "1"}
+      episode: {description: "Episode ID from 'status' (needed for approve, reject, retry, abandon and similar)", default: ""}
+permissions:
+  contents: read
+concurrency:
+  group: ${{ inputs.action == 'publish' && 'publish' || inputs.action == 'generate' && 'generate' || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      FAL_KEY: ${{ secrets.FAL_KEY }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+      META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/setup
+        with: {render: "${{ inputs.action == 'generate' }}"}
+      - env: {ACTION: "${{ inputs.action }}", KIND: "${{ inputs.kind }}", COUNT: "${{ inputs.count }}", EPISODE: "${{ inputs.episode }}"}
+        run: |
+          case "$ACTION" in
+            generate) args=(generate --count "$COUNT"); [ "$KIND" = automatic ] || args+=(--kind "$KIND");;
+            publish) args=(publish --force); [ -z "$EPISODE" ] || args+=(--episode "$EPISODE");;
+            set-mode-*) args=(mode "${ACTION#set-mode-}");;
+            approve|reject|retry|allow-order|abandon|mark-*) args=("$ACTION"); [ -z "$EPISODE" ] || args+=("$EPISODE");;
+            *) args=("$ACTION");;
+          esac
+          python -m src.cli "${args[@]}"

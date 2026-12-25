@@ -1,0 +1,445 @@
+{
+ "title": "Nine Minutes",
+ "cover_text": "Would you save him?",
+ "hooks": [
+  "The man on that table killed my son.",
+  "I have to save the man who killed my son.",
+  "My son's killer has nine minutes. I'm his surgeon."
+ ],
+ "question": "Could you have opened those doors?",
+ "new_characters": [
+  {
+   "key": "maya",
+   "name": "Maya",
+   "role": "trauma surgeon",
+   "visual_dna": "a strong forty-four-year-old Latina woman, stylized with a heart-shaped face, brown skin, sharp dark eyebrows, large tired brown eyes with dark circles, black hair under a teal surgical cap, wearing teal scrubs and a worn blue hospital bracelet",
+   "personality": "brilliant, controlled, grieving",
+   "relationships": "mother of Danny, who died in a crash",
+   "voice": "woman"
+  },
+  {
+   "key": "omar",
+   "name": "Omar",
+   "role": "nurse",
+   "visual_dna": "a lanky twenty-eight-year-old man, stylized with a long narrow face, dark brown skin, short black hair, thin mustache, round worried eyes, wearing navy blue scrubs with a white undershirt",
+   "personality": "loyal, fast, honest",
+   "relationships": "works with Maya",
+   "voice": "man"
+  },
+  {
+   "key": "jonas",
+   "name": "Jonas",
+   "role": "patient",
+   "visual_dna": "a heavy sixty-year-old man, stylized with a broad square face, pale skin, gray stubble, a white bandage around his forehead, kind swollen blue eyes, wearing a pale hospital gown",
+   "personality": "humble, brave",
+   "relationships": "pulled Danny from the car",
+   "voice": "old_man"
+  }
+ ],
+ "new_locations": [
+  {
+   "key": "corridor",
+   "description": "a dark hospital corridor in a night storm, wet blue light from tall windows, red emergency lamps, heavy double doors with two round glowing windows, a polished floor with long red reflections and a mop bucket"
+  },
+  {
+   "key": "recovery",
+   "description": "a small dim recovery room with one hospital bed, a green heart monitor glow, rain on a tall window, pale curtains and one warm bedside lamp"
+  }
+ ],
+ "scenes": [
+  {
+   "shot": "wide",
+   "same_picture_as": 0,
+   "visual": "maya sits on the floor of the dark corridor in teal scrubs, back against the wall beside the red-glowing operating room doors, fists clenched, jesus kneels beside her next to a mop bucket, lightning in the tall windows",
+   "motion": "small breathing movements",
+   "location": "corridor",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "maya",
+    "jesus"
+   ],
+   "camera": "push_in",
+   "mood": "tense",
+   "sfx": [
+    "thunder",
+    "heartbeat"
+   ],
+   "lines": [
+    {
+     "speaker": "maya",
+     "text": "The man on that table killed my son.",
+     "emotion": "cold, shaking"
+    }
+   ],
+   "silence_after": 0.1,
+   "key_scene": true
+  },
+  {
+   "shot": "close",
+   "same_picture_as": 0,
+   "visual": "jesus's face in three-quarter view, very close, calm serious dark eyes looking straight at the person beside him, lips gently closed, red emergency light on one cheek and cold blue on the other",
+   "motion": "small breathing movements",
+   "location": "corridor",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "jesus"
+   ],
+   "camera": "drift",
+   "mood": "tense",
+   "sfx": [],
+   "lines": [
+    {
+     "speaker": "jesus",
+     "text": "And you're the only surgeon tonight.",
+     "emotion": "quiet, direct"
+    }
+   ],
+   "silence_after": 0.12,
+   "key_scene": false
+  },
+  {
+   "shot": "close",
+   "same_picture_as": 0,
+   "visual": "maya's face very close, front view, eyes hard and dry, staring at nothing, jaw tight, lips closed, red light flickering on her skin",
+   "motion": "small breathing movements",
+   "location": "corridor",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "maya"
+   ],
+   "camera": "push_in",
+   "mood": "tense",
+   "sfx": [
+    "heartbeat"
+   ],
+   "lines": [
+    {
+     "speaker": "maya",
+     "text": "He has nine minutes. If I just sit here... nobody would ever know.",
+     "emotion": "low, dangerous"
+    }
+   ],
+   "silence_after": 0.12,
+   "key_scene": false
+  },
+  {
+   "shot": "close",
+   "same_picture_as": 2,
+   "visual": "jesus's face in three-quarter view, very close, calm serious dark eyes looking straight at the person beside him, lips gently closed, red emergency light on one cheek and cold blue on the other",
+   "motion": "small breathing movements",
+   "location": "corridor",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "jesus"
+   ],
+   "camera": "push_in",
+   "mood": "tense",
+   "sfx": [],
+   "lines": [
+    {
+     "speaker": "jesus",
+     "text": "You'd know.",
+     "emotion": "very quiet"
+    }
+   ],
+   "silence_after": 0.35,
+   "key_scene": false
+  },
+  {
+   "shot": "medium",
+   "same_picture_as": 0,
+   "visual": "maya leans forward in anger, three-quarter view, brows pulled down, eyes burning and wet, lips closed, red light behind her, blue window light on her shoulder",
+   "motion": "small breathing movements",
+   "location": "corridor",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "maya"
+   ],
+   "camera": "push_in",
+   "mood": "tense",
+   "sfx": [
+    "thunder"
+   ],
+   "lines": [
+    {
+     "speaker": "maya",
+     "text": "Don't you dare tell me to forgive him. He was drunk! My boy was seventeen!",
+     "emotion": "furious, breaking"
+    }
+   ],
+   "silence_after": 0.12,
+   "key_scene": false
+  },
+  {
+   "shot": "close",
+   "same_picture_as": 2,
+   "visual": "jesus's face in three-quarter view, very close, calm serious dark eyes looking straight at the person beside him, lips gently closed, red emergency light on one cheek and cold blue on the other",
+   "motion": "small breathing movements",
+   "location": "corridor",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "jesus"
+   ],
+   "camera": "push_in",
+   "mood": "tender",
+   "sfx": [],
+   "lines": [
+    {
+     "speaker": "jesus",
+     "text": "I'm not asking for him. I'm asking for you.",
+     "emotion": "firm, kind"
+    }
+   ],
+   "silence_after": 0.2,
+   "key_scene": false
+  },
+  {
+   "shot": "close",
+   "same_picture_as": 0,
+   "visual": "maya in close three-quarter view looking down at a worn blue hospital bracelet on her own wrist, held up near her chin, eyes filling with tears, lips gently closed, red light trembling on her skin",
+   "motion": "small breathing movements",
+   "location": "corridor",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "maya"
+   ],
+   "camera": "push_in",
+   "mood": "sorrowful",
+   "sfx": [
+    "heartbeat"
+   ],
+   "lines": [],
+   "silence_after": 1.3,
+   "key_scene": false
+  },
+  {
+   "shot": "close",
+   "same_picture_as": 7,
+   "visual": "maya in close three-quarter view looking down at a worn blue hospital bracelet on her own wrist, held up near her chin, eyes filling with tears, lips gently closed, red light trembling on her skin",
+   "motion": "small breathing movements",
+   "location": "corridor",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "maya"
+   ],
+   "camera": "push_in",
+   "mood": "sorrowful",
+   "sfx": [],
+   "lines": [
+    {
+     "speaker": "maya",
+     "text": "Danny used to say... Mom, you never give up on anybody.",
+     "emotion": "whispering, breaking"
+    }
+   ],
+   "silence_after": 0.2,
+   "key_scene": false
+  },
+  {
+   "shot": "close",
+   "same_picture_as": 2,
+   "visual": "jesus's face in three-quarter view, very close, calm serious dark eyes looking straight at the person beside him, lips gently closed, red emergency light on one cheek and cold blue on the other",
+   "motion": "small breathing movements",
+   "location": "corridor",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "jesus"
+   ],
+   "camera": "push_in",
+   "mood": "tense",
+   "sfx": [
+    "heartbeat"
+   ],
+   "lines": [
+    {
+     "speaker": "jesus",
+     "text": "Four minutes, Maya.",
+     "emotion": "urgent, calm"
+    }
+   ],
+   "silence_after": 0.05,
+   "key_scene": false
+  },
+  {
+   "shot": "wide",
+   "same_picture_as": 0,
+   "visual": "maya strides toward us away from the wall, pulling up her surgical mask below her chin, red double doors glowing behind her, jesus standing in the background with the mop, lightning",
+   "motion": "small breathing movements",
+   "location": "corridor",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "maya",
+    "jesus"
+   ],
+   "camera": "push_in",
+   "mood": "tense",
+   "sfx": [
+    "door",
+    "footsteps"
+   ],
+   "lines": [
+    {
+     "speaker": "maya",
+     "text": "Open the doors!",
+     "emotion": "commanding"
+    }
+   ],
+   "silence_after": 0.45,
+   "key_scene": true
+  },
+  {
+   "shot": "medium",
+   "same_picture_as": 0,
+   "visual": "omar the nurse bursts out of the red-lit operating room door, out of breath, holding a police phone in one hand, wide urgent eyes, face large and front view, lips gently closed, warm light behind him",
+   "motion": "small breathing movements",
+   "location": "corridor",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "omar"
+   ],
+   "camera": "push_in",
+   "mood": "tense",
+   "sfx": [
+    "footsteps"
+   ],
+   "lines": [
+    {
+     "speaker": "omar",
+     "text": "Doctor! The police were wrong. He wasn't the driver.",
+     "emotion": "breathless"
+    }
+   ],
+   "silence_after": 0.12,
+   "key_scene": false
+  },
+  {
+   "shot": "close",
+   "same_picture_as": 0,
+   "visual": "maya's face very close, front view, eyes wide in shock, brows up, surgical mask hanging under her chin, lips gently closed, warm light on one side",
+   "motion": "small breathing movements",
+   "location": "corridor",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "maya"
+   ],
+   "camera": "push_in",
+   "mood": "tense",
+   "sfx": [
+    "heartbeat"
+   ],
+   "lines": [
+    {
+     "speaker": "maya",
+     "text": "Then who is he?",
+     "emotion": "barely a whisper"
+    }
+   ],
+   "silence_after": 0.25,
+   "key_scene": false
+  },
+  {
+   "shot": "medium",
+   "same_picture_as": 11,
+   "visual": "omar the nurse bursts out of the red-lit operating room door, out of breath, holding a police phone in one hand, wide urgent eyes, face large and front view, lips gently closed, warm light behind him",
+   "motion": "small breathing movements",
+   "location": "corridor",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "omar"
+   ],
+   "camera": "push_in",
+   "mood": "sorrowful",
+   "sfx": [],
+   "lines": [
+    {
+     "speaker": "omar",
+     "text": "He crawled into the fire. He was holding Danny's hand.",
+     "emotion": "moved, slow"
+    }
+   ],
+   "silence_after": 0.5,
+   "key_scene": false
+  },
+  {
+   "shot": "close",
+   "same_picture_as": 0,
+   "visual": "jonas lies against a white pillow, front view, bandage around his forehead, weak gentle smile, wet blue eyes looking up at us, lips gently closed, green monitor glow and warm lamp light",
+   "motion": "small breathing movements",
+   "location": "recovery",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "jonas"
+   ],
+   "camera": "push_in",
+   "mood": "tender",
+   "sfx": [],
+   "lines": [
+    {
+     "speaker": "jonas",
+     "text": "Your boy said... tell my mom I wasn't scared.",
+     "emotion": "weak, gentle"
+    }
+   ],
+   "silence_after": 0.3,
+   "key_scene": true
+  },
+  {
+   "shot": "close",
+   "same_picture_as": 0,
+   "visual": "maya's face very close, tears running down both cheeks, a trembling smile, looking down at someone, warm lamp light on her skin, lips gently closed",
+   "motion": "small breathing movements",
+   "location": "recovery",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "maya"
+   ],
+   "camera": "push_in",
+   "mood": "sorrowful",
+   "sfx": [],
+   "lines": [],
+   "silence_after": 1.8,
+   "key_scene": false
+  },
+  {
+   "shot": "wide",
+   "same_picture_as": 0,
+   "visual": "maya sits on the edge of the hospital bed holding the hand of jonas against her cheek, rain on the window, and by the open door only the mop bucket is left standing in warm light",
+   "motion": "small breathing movements",
+   "location": "recovery",
+   "time_of_day": "night, storm outside",
+   "characters": [
+    "maya",
+    "jonas"
+   ],
+   "camera": "pull_out",
+   "mood": "hopeful",
+   "sfx": [
+    "rain",
+    "chime"
+   ],
+   "lines": [],
+   "silence_after": 2.4,
+   "key_scene": false
+  }
+ ],
+ "summary": "Surgeon Maya refuses to operate on the man blamed for killing her son Danny. Jesus, mopping the corridor, asks who she wants to be. She remembers Danny's words and saves the man. Omar brings the truth: Jonas was not the driver but the man who crawled into the burning car and held Danny's hand. Jonas gives her Danny's last words.",
+ "lesson": "The person we want to punish may be the one who stayed.",
+ "caption": "She had nine minutes to decide if her son's killer lives. Then the truth walked in.",
+ "hashtags": [
+  "#Forgiveness",
+  "#ShortFilm",
+  "#AnimatedStory"
+ ],
+ "bible": {
+  "events": [
+   "Maya saves Jonas"
+  ],
+  "current_conflict": "",
+  "important_objects": [
+   "Danny's blue bracelet"
+  ],
+  "open_questions": [],
+  "resolved_questions": [],
+  "future_hints": []
+ }
+}

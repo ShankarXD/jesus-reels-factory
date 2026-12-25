@@ -1,0 +1,13 @@
+[project]
+name = "jesus-reels-factory"
+version = "1.0.0"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 180
+[tool.ruff.lint]
+select = ["E9", "F", "B", "UP", "I"]
+ignore = ["B905"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

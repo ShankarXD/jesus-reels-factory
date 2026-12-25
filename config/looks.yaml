@@ -1,0 +1,29 @@
+# Every story gets its own combination of art style, Jesus design and caption style. A series keeps its combination in all parts.
+# Least recently used first, so neighbouring Reels never look alike.
+art_styles:
+  painterly: Painterly stylized 3D caricature from a premium animated feature film, bold simplified shapes, visible hand-painted brush texture on skin, hair and cloth, strong warm orange rim light against deep teal and violet shadow, soft bokeh
+  clay: Handmade stop-motion clay animation still, sculpted plasticine faces with fingerprints and small tool marks, real miniature set with wood, wire and fabric, tiny practical lamps, shallow macro depth of field
+  felt: Handcrafted felt and wool puppet animation still, needle-felted faces with fine loose fibres, stitched cotton clothing, cardboard and wood miniature set, soft window light
+  gouache: Stylized 3D characters rendered like thick gouache storybook paintings, flat confident shapes, dry-brush edges, limited palette of four colors, paper grain, big quiet areas of color
+  ink: Graphic-novel 3D animation still, expressive ink contour lines over painted 3D forms, halftone shadows, bold two-color lighting, offset print texture
+  watercolor: Delicate watercolor animation still with 3D depth, wet pigment blooms, visible cold-press paper, loose pencil underdrawing, luminous washes, soft morning light
+  woodcarved: Carved and hand-painted wooden puppet film still, visible chisel facets and wood grain on faces, chipped paint, theatrical miniature stage, single warm spotlight and long shadows
+  retro: Late 1960s inspired stylized 3D animation still, geometric simplified faces, textured sponge shading, mustard, brick, olive and cream palette, gentle film grain
+  papercut: Layered paper-cut diorama animation still, sculpted folded-paper faces with soft creases, stacked card layers with real shadows between them, backlit glowing windows
+  soft3d: Soft tactile 3D animated film still, rounded big-eyed characters with peach-fuzz skin and chunky knitwear, creamy pastel light, dusty air, cozy detailed sets
+# All designs: respectful, Middle Eastern, kind, recognizable by manner rather than costume.
+jesus:
+  terracotta: {voice: jesus, visual_dna: "a kind Middle Eastern man in his early thirties, round soft face, warm olive-brown skin, thick dark brown curls to his jaw, full rounded dark beard, large amber-brown eyes with laugh lines, stocky relaxed build, undyed oatmeal tunic with rolled sleeves, deep terracotta wool shawl, worn leather sandals"}
+  fisherman: {voice: jesus, visual_dna: "a broad-shouldered Middle Eastern man of thirty-three, weathered brown skin, square jaw, short thick black beard, wavy black hair tied back loosely, calm dark eyes, thick navy fisherman's sweater with a mended elbow, canvas trousers rolled at the ankle, leather sandals"}
+  carpenter: {voice: jesus, visual_dna: "a lean Middle Eastern man in his early thirties, long gentle face, golden-brown skin, shoulder-length chestnut-brown hair tucked behind his ears, short trimmed beard with sawdust in it, hazel eyes, cream work shirt, brown leather carpenter's apron, pencil behind his ear, strong hands"}
+  raincoat: {voice: jesus, visual_dna: "a tall Middle Eastern man in his thirties, narrow kind face, brown skin, damp dark curls falling on his forehead, soft medium beard, deep brown eyes, long mustard-yellow raincoat over a simple white linen tunic, bare ankles, old sandals"}
+  gardener: {voice: jesus, visual_dna: "a sturdy Middle Eastern man of thirty-two, wide cheekbones, deep brown skin, close-cropped curly black hair, full short beard, smiling dark eyes, faded sage-green linen shirt with rolled sleeves, straw hat hanging on his back, soil on his fingers, sandals"}
+  teal: {voice: jesus, visual_dna: "a gentle Middle Eastern man in his early thirties, oval face, light olive skin with freckles from the sun, long loose dark brown waves, thin untidy beard, heavy-lidded green-brown eyes, faded teal tunic, wide woven striped sash in rust and cream, rope bracelet, sandals"}
+  overalls: {voice: jesus, visual_dna: "a compact Middle Eastern man in his thirties, round cheeks, warm brown skin, thick curly hair in a small bun, dense short beard, bright brown eyes, worn denim work overalls over an oatmeal henley, sleeves pushed up, simple leather sandals with socks"}
+  coat: {voice: jesus, visual_dna: "a slender Middle Eastern man of thirty-three, angular face with a slightly crooked nose, tan skin, chin-length black hair with one early gray strand, neat full beard, patient dark eyes, long charcoal wool coat over a cream tunic, thick rust-red knitted scarf, sandals"}
+captions:                            # accent color + font, so the Page does not look like one template
+  - {font: Poppins, accent: FFD27A}
+  - {font: Archivo Black, accent: 9BE7FF}
+  - {font: Lilita One, accent: FFB38A}
+  - {font: Paytone One, accent: B9F28C}
+  - {font: Titan One, accent: FFE066}

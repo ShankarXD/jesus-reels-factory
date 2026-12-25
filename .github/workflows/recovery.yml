@@ -1,0 +1,31 @@
+name: Error recovery and statistics
+on:
+  schedule:
+    - cron: "41 3,9,15,21 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write      # only to keep the schedules switched on (GitHub turns them off after 60 quiet days)
+concurrency: {group: recovery, cancel-in-progress: false}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+      META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+        with: {persist-credentials: false}
+      - uses: ./.github/actions/setup
+        with: {render: "false"}
+      - run: python -m src.cli recover
+      - name: Keep schedules alive
+        if: always()
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: for w in generate.yml publish.yml recovery.yml clock.yml; do gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$w/enable" || true; done

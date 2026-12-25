@@ -1,0 +1,108 @@
+# The engine always takes the least recently used entries, so combinations do not repeat for years.
+themes: [forgiveness, kindness, greed, betrayal, humility, generosity, compassion, courage, honesty, patience, pride, envy, gratitude, hope after failure, faith in the dark, loving an enemy, welcoming the outsider, letting go of shame, being seen, asking for help, grief, starting over, keeping a promise, resting]
+settings:
+  - a hospital corridor at three in the morning
+  - an almost empty laundromat at night
+  - the back seat of a night bus in the rain
+  - a mall food court after closing
+  - cold football stands after everyone has gone home
+  - the pavement outside a school gate
+  - a parked car with fogged windows
+  - a small kitchen with unpaid bills on the table
+  - a rooftop above a crowded city
+  - a bakery loading door before dawn
+  - an airport gate with a cancelled flight
+  - a barber shop at closing time
+  - a park bench beside a frozen pond
+  - the stairwell of an apartment block
+  - a fishing pier in thick morning fog
+  - a diner booth at the end of a long shift
+  - the last row of an empty theatre
+  - a storage unit full of one person's things
+  - a hillside tea stall in Nepal during monsoon rain
+  - a jeepney stop in Manila at dusk
+  - a crowded Lagos market as the stalls close
+  - a dusty village cricket pitch in India at sunset
+  - a tiny ramen counter in Osaka near midnight
+  - a favela football court in Rio under one floodlight
+  - a hospital garden with one plastic chair
+  - a village well road in Kenya at first light
+protagonists:
+  - a night nurse at the end of a double shift
+  - a widower who still sets two plates
+  - a teenage girl who failed her final exam
+  - a delivery rider whose bike was just stolen
+  - a father who missed his daughter's recital again
+  - a grandmother learning to use a phone
+  - a boy who broke his friend's trust
+  - a chef whose restaurant closed today
+  - a retired teacher nobody visits
+  - a young mother with a baby who will not sleep
+  - a migrant worker who has not been home in six years
+  - a goalkeeper who let in the last goal
+  - a taxi driver who has not spoken to his brother in ten years
+  - a student far from home on a holiday
+  - a street musician with an empty guitar case
+  - a farmer looking at a ruined harvest
+  - a girl who wears her dead brother's jacket
+  - a security guard who used to be a dancer
+  - a businesswoman eating alone on her birthday
+  - a boy waiting for a parent who is very late
+  - a seamstress whose hands have started to shake
+  - a son selling his late father's car
+  - a tired cleaner in an office full of awards
+  - an old fisherman who sold his boat
+  - a bride's sister who said something she can't take back
+  - a new immigrant practising one sentence
+twists:
+  - the person they were waiting for has been standing behind them
+  - an ordinary object turns out to be a message
+  - someone they once helped walks in without knowing it is them
+  - the phone finally rings and it is the wrong person who says the right thing
+  - the thing they were ashamed of is what somebody needed
+  - a child gives back something the adult gave away
+  - the kindness they thought failed was working in secret
+  - they do for a stranger what they wanted done for them
+  - the apology they rehearsed is offered to them first
+  - the seat they kept empty gets filled
+  - the last one left is given away and there is still enough
+  - the mistake turns out to have protected someone
+  - somebody remembers the small thing they had forgotten
+  - they notice the person who has it worse and move over
+  - a lost thing is found by the person they were avoiding
+  - Jesus leaves something behind that only makes sense now
+series_shapes: [a letter that nobody dares to open, a brother who will not pick up the phone, a debt that has to be told at home, a neighbour everybody is wrong about, a last week in a shop that is closing, a promise made to someone who is gone, a stranger who keeps turning up at the right place, two people who share a bench and hide the same secret]
+# Biblical retellings use only this checked list, so the AI can never invent a reference.
+parables:
+  - {title: The Prodigal Son, ref: "Luke 15:11-32"}
+  - {title: The Good Samaritan, ref: "Luke 10:25-37"}
+  - {title: The Lost Sheep, ref: "Luke 15:3-7"}
+  - {title: The Lost Coin, ref: "Luke 15:8-10"}
+  - {title: The Sower, ref: "Matthew 13:3-23"}
+  - {title: The Mustard Seed, ref: "Matthew 13:31-32"}
+  - {title: The Hidden Treasure, ref: "Matthew 13:44"}
+  - {title: The Pearl of Great Price, ref: "Matthew 13:45-46"}
+  - {title: The Unforgiving Servant, ref: "Matthew 18:21-35"}
+  - {title: The Workers in the Vineyard, ref: "Matthew 20:1-16"}
+  - {title: The Two Sons, ref: "Matthew 21:28-32"}
+  - {title: The Talents, ref: "Matthew 25:14-30"}
+  - {title: The Ten Virgins, ref: "Matthew 25:1-13"}
+  - {title: The Wise and Foolish Builders, ref: "Matthew 7:24-27"}
+  - {title: The Rich Fool, ref: "Luke 12:13-21"}
+  - {title: The Great Banquet, ref: "Luke 14:15-24"}
+  - {title: The Persistent Widow, ref: "Luke 18:1-8"}
+  - {title: The Pharisee and the Tax Collector, ref: "Luke 18:9-14"}
+  - {title: The Rich Man and Lazarus, ref: "Luke 16:19-31"}
+  - {title: The Barren Fig Tree, ref: "Luke 13:6-9"}
+  - {title: The Friend at Midnight, ref: "Luke 11:5-10"}
+  - {title: The Growing Seed, ref: "Mark 4:26-29"}
+  - {title: Zacchaeus in the Tree, ref: "Luke 19:1-10"}
+  - {title: Jesus Calms the Storm, ref: "Mark 4:35-41"}
+  - {title: The Woman at the Well, ref: "John 4:4-26"}
+  - {title: Feeding the Five Thousand, ref: "John 6:1-14"}
+  - {title: Peter Walks on Water, ref: "Matthew 14:22-33"}
+  - {title: The Widow's Offering, ref: "Mark 12:41-44"}
+  - {title: Blind Bartimaeus, ref: "Mark 10:46-52"}
+  - {title: Jesus Washes the Disciples' Feet, ref: "John 13:1-17"}
+  - {title: The Ten Lepers, ref: "Luke 17:11-19"}
+  - {title: The Friends Who Opened the Roof, ref: "Mark 2:1-12"}

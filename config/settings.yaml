@@ -1,0 +1,91 @@
+# Everything here can be changed without touching code. Secrets never go in this file.
+page_name: "GODzClips"                       # shown in logs only
+
+rotation:
+  pattern: [standalone, series, standalone, series, standalone, series]   # one entry per Reel, repeats forever
+  standalone_categories: [care, wrongs, family, rescue, strangers, gospel, work, world, youth, soul]   # one drawer of the idea bank after the other
+  max_active_series: 2
+  max_parts_per_series_per_day: 2   # then the next series gets its turn
+  series_parts: [3, 4, 5]           # possible series lengths
+
+queue:
+  target_ready: 7                   # generation stops once this many Reels wait to be published
+  max_per_run: 2                    # Reels made in one workflow run
+  run_minutes: 100                  # do not start another Reel after this many minutes
+
+publishing:
+  mode: auto                        # auto | approval | queue_only  (the database setting "publish_mode" wins)
+  timezone: America/New_York
+  slots: ["07:00", "10:00", "12:30", "15:30", "18:30", "21:00"]
+  daily_target: 6                   # hard ceiling per day (5-7 recommended)
+  min_gap_minutes: 70
+  rolling_24h_cap: 25               # Meta's own limit is 30
+  scheduling: native                # native (Facebook publishes at the exact slot time) | direct (posts when GitHub wakes up)
+  lead_minutes: 90                  # hand the next Reel to Facebook this long before its slot
+  jitter_minutes: 0                 # publish up to this many minutes after the slot, picked at random
+  warmup: [2, 2, 3, 3, 4, 4, 5, 5]  # Reels allowed on day 1, 2, 3... of a new Page, then daily_target. [] = full speed at once
+  keep_media_days: 1                # delete rendered files this long after publishing (Supabase free plan: 1 GB)
+
+story:
+  format: dialogue                  # dialogue (present day, two people talking) | narrated (voice-over storytelling)
+  min_words: 85                     # for narrated use about 95-145 words
+  max_words: 135
+  scenes: [10, 16]
+  max_pictures: 11                  # different pictures per Reel; the rest are cuts back to an earlier framing
+  max_silent_scenes: 3
+  max_jesus_share: 0.45             # Jesus listens more than he talks
+  duration: [38, 60]
+  hard_duration: [30, 75]           # quality control rejects anything outside this
+  max_revisions: 2
+  min_review_score: 7
+
+llm:
+  provider: gemini                  # gemini (free) | claude (paid)
+  gemini_models: [gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite]  # tried in order when one is out of quota
+  claude_writer: claude-sonnet-5-6
+  claude_reviewer: claude-haiku-5-5
+
+images:
+  provider: cloudflare              # cloudflare (free daily allowance) | fal (paid) | mock
+  fallback: ""                      # optional second provider
+  width: 720
+  height: 1280
+  daily_neurons: 9800               # stay inside Cloudflare's 10,000 free neurons a day
+  fal_model: fal-ai/nano-banana-2/edit
+  fal_text_model: fal-ai/nano-banana-2
+  fal_cost: 0.08
+
+motion:
+  talking_faces: true               # free: mouths, blinking and head movement are animated in code
+  mode: depth                       # depth (free) | hybrid (paid AI video on key scenes) | full (paid AI video everywhere)
+  hybrid_scenes: 2
+  daily_budget_usd: 0               # AI video never spends more than this per day. 0 = off
+  fal_model: alibaba/wan-3.0/image-to-video
+  fal_resolution: 720p
+  fal_cost_per_second: 0.10
+  fal_params: {audio: false, enable_prompt_expansion: false, aspect_ratio: "9:16"}
+  fal_image_field: start_image_url
+  fal_avatar_model: fal-ai/kling-video/ai-avatar/v2/standard   # used for shots where someone speaks: picture + our voice in, acting out
+  fal_avatar_cost_per_second: 0.0562
+
+voice:
+  provider: gemini                  # gemini (free quota, acted; the whole Reel falls back to kokoro) | kokoro (free, offline) | elevenlabs (paid)
+  speed: 0.96
+  kokoro:     {narrator: bm_george, jesus: am_michael, man: [am_fenrir, am_eric, am_onyx, am_liam, bm_daniel, bm_fable, am_echo], woman: [af_heart, af_bella, af_kore, af_nova, bf_isabella, bf_alice, af_aoede], boy: [am_puck, am_liam], girl: [af_sky, af_jessica, bf_lily], old_man: [bm_lewis, bm_george, am_onyx], old_woman: [bf_emma, af_nicole, af_river]}
+  gemini:     {narrator: Charon, jesus: Achird, man: [Orus, Fenrir, Iapetus, Umbriel, Zubenelgenubi, Rasalgethi], woman: [Aoede, Kore, Autonoe, Laomedeia, Achernar, Despina, Callirrhoe], boy: [Puck, Zephyr], girl: [Leda, Zephyr], old_man: [Algenib, Algieba, Charon], old_woman: [Gacrux, Vindemiatrix, Sulafat]}
+  elevenlabs: {narrator: "", jesus: "", man: "", woman: "", boy: "", girl: "", old_man: "", old_woman: ""}   # your voice IDs
+  gemini_models: [gemini-3.8-flash-tts, gemini-3.8-flash-lite-tts, gemini-3.1-flash-tts-preview]
+  elevenlabs_model: eleven_multilingual_v2
+
+render:
+  fps: 30
+  transition: 0.1                   # nearly a hard cut, like a real film
+  crf: 21
+  maxrate: 3500k                   # about 20 MB per Reel, which keeps 6 a day inside Supabase's free monthly traffic
+  loudness: -14
+
+research:
+  provider: none                    # none | gemini_search (weekly trend notes used as loose inspiration)
+
+meta:
+  graph_version: v26.0

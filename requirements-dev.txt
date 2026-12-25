@@ -1,0 +1,3 @@
+-r requirements-render.txt
+pytest>=8
+ruff

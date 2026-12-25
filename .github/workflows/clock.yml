@@ -1,0 +1,23 @@
+name: Clock
+# GitHub's own timer skips many runs. This job waits 20 minutes in the "clock" environment (no machine is used while waiting),
+# wakes the publisher, tops up the queue every few hours, then starts the next wait. The schedule only revives it.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "47 */2 * * *"
+permissions:
+  contents: read
+  actions: write
+concurrency: {group: clock, cancel-in-progress: false}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: clock
+    steps:
+      - env: {GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}"}
+        run: |
+          n=0; until gh workflow run clock.yml -R "$R"; do n=$((n+1)); [ $n -ge 5 ] && exit 1; sleep 10; done
+          gh workflow run publish.yml -R "$R" || true
+          H=$(date -u +%-H); M=$(date -u +%-M)
+          if [ $((H % 3)) -eq 0 ] && [ "$M" -lt 21 ]; then gh workflow run generate.yml -R "$R" || true; fi
