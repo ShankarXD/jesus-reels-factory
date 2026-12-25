@@ -14,14 +14,51 @@ CLICHE = re.compile(r"\b(healing journey|your feelings are valid|you are (never 
                     r"trust the process|god has a plan|believe in yourself|follow your heart|the moral (is|of))\b", re.I)
 
 
+BEATS = ("hook", "conflict", "build", "payoff", "ending")
+WORDS_PER_SECOND = 2.6
+
+
+def arc_times(scenes: list[dict]) -> tuple[dict[str, float], float]:
+    """Estimated start of every beat and the total length, before any voice is recorded."""
+    t, start = 0.0, {}
+    for sc in scenes:
+        start.setdefault(sc["beat"], round(t, 1))
+        t += sum(len(ln["text"].split()) for ln in sc["lines"]) / WORDS_PER_SECOND + sc["silence_after"] + .25
+    return start, t
+
+
+def _arc(scenes: list[dict]) -> list[str]:
+    """Hook 0-2 s, conflict 3-10 s, build 10-30 s, payoff 30-45 s, one last sentence 45-50 s. Limits leave room for how actors speak."""
+    bad, (at, total) = [], arc_times(scenes)
+    if missing := [b for b in BEATS if b not in at]:
+        return [f"The story arc has no {' and no '.join(missing)}. Use all five beats in order: {', '.join(BEATS)}."]
+    hook = sum(len(ln["text"].split()) for ln in scenes[0]["lines"])
+    if hook > 14:
+        bad.append(f"The hook has {hook} words. It must land in two seconds: 5-9 words, never more than 14.")
+    if at["build"] > 16:
+        bad.append(f"The conflict lasts until second {at['build']:.0f}. Person, problem and why we care must be clear by second 10.")
+    if not .45 <= at["payoff"] / total <= .82:
+        bad.append(f"The payoff starts at second {at['payoff']:.0f} of {total:.0f}. It belongs at about second 30 of 48.")
+    build, last = [sc for sc in scenes if sc["beat"] == "build"], [ln for sc in scenes if sc["beat"] == "ending" for ln in sc["lines"]]
+    if len({ln["speaker"] for sc in build for ln in sc["lines"]}) < 2:
+        bad.append("The build needs a real exchange: at least two people speak in it.")
+    if len(build) < 3 or len({sc["shot"] for sc in build}) < 2:
+        bad.append("The build needs at least 3 shots and two different shot sizes, with reactions.")
+    if not last:
+        bad.append("The ending needs one powerful last sentence before the silent picture.")
+    elif (n := sum(len(ln["text"].split()) for ln in last)) > 16:
+        bad.append(f"The ending has {n} spoken words. Finish with ONE sentence of at most 12 words.")
+    return bad
+
+
 def _dialogue(scenes: list[dict], cfg, scripture_ref) -> list[str]:
     """Rules of the two-people-talking format."""
     bad, silent, off, words, his = [], 0, 0, 0, 0
     for i, sc in enumerate(scenes, 1):
         who, n = {ln["speaker"] for ln in sc["lines"]}, sum(len(ln["text"].split()) for ln in sc["lines"])
         words, his = words + n, his + (n if "jesus" in who else 0)
-        if "narrator" in who:
-            bad.append(f"Scene {i} uses a narrator. Only the people in the story may speak.")
+        if "narrator" in who and i > 1:
+            bad.append(f"Scene {i} uses a narrator. Only the hook may be told by a narrator; from scene 2 on only the people in the story speak.")
         if len(who) > 1:
             bad.append(f"Scene {i} has {len(who)} speakers; each scene is one shot with one speaker. Split it.")
         if n > SLACK_WORDS:
@@ -81,7 +118,16 @@ def repair(s: dict, cfg) -> dict:
             sc["same_picture_as"] = twin(i)
         lo, hi = (0, 1.2) if sc["lines"] else (1.2, 3.0)
         sc["silence_after"] = min(hi, max(lo, sc["silence_after"]))
-    if cfg["story.format"] == "dialogue":
+    if cfg["story.format"] == "dialogue" and scenes:
+        top, spoken = 0, [i for i, sc in enumerate(scenes) if sc["lines"]]
+        for i, sc in enumerate(scenes):                                        # beats only move forward; the hook is scene 1 alone
+            top = max(top, BEATS.index(sc["beat"]), 1) if i else 0
+            sc["beat"] = BEATS[top]
+        if spoken and spoken[-1] > 0:                                          # the last sentence and the silence after it are the ending
+            for sc in scenes[spoken[-1]:]:
+                sc["beat"] = "ending"
+            for sc in scenes[1:spoken[-1]]:
+                sc["beat"] = "payoff" if sc["beat"] == "ending" else sc["beat"]
         for i in range(len(scenes) - 2, 0, -1):                                # too many pictures: cut back to earlier framings, latest first
             if sum(not sc["same_picture_as"] for sc in scenes) <= cfg["story.max_pictures"]:
                 break
@@ -118,7 +164,7 @@ def check(s: dict, cfg, *, known_characters=frozenset(), locations=frozenset(), 
         if len(sc["visual"].split()) < 12:
             bad.append(f"Scene {i}'s visual is too short to draw without context.")
     if talk:
-        bad += _dialogue(scenes, cfg, scripture_ref)
+        bad += _dialogue(scenes, cfg, scripture_ref) + _arc(scenes)
     if not any("jesus" in sc["characters"] for sc in scenes):
         bad.append("Jesus is never visible. He must help, teach or guide someone.")
     if not any(ln["speaker"] == "jesus" for ln in lines):

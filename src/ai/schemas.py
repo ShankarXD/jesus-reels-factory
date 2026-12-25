@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 Voice = Literal["man", "woman", "boy", "girl", "old_man", "old_woman"]
 Camera = Literal["push_in", "pull_out", "orbit_left", "orbit_right", "crane_up", "crane_down", "drift"]
 Shot = Literal["wide", "medium", "close"]
+Beat = Literal["hook", "conflict", "build", "payoff", "ending"]
 Mood = Literal["tender", "tense", "sorrowful", "hopeful"]
 Sfx = Literal["wind", "rain", "thunder", "fire", "crowd", "water", "footsteps", "door", "birds", "heartbeat", "chime", "coins"]
 
@@ -51,6 +52,7 @@ class Line(Strict):
 
 
 class Scene(Strict):
+    beat: Beat = Field(description="which step of the story arc this shot belongs to. In order: hook (scene 1 only), conflict, build, payoff, ending")
     shot: Shot
     same_picture_as: int = Field(description="0 for a new picture, or the 1-based number of an EARLIER scene whose picture is shown again (same person, place and expression)")
     visual: str = Field(description="45-70 words. One frozen, readable moment: who is where, body language, facial expression, key object, light, foreground and background. "

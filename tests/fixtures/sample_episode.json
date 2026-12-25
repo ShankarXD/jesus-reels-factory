@@ -48,6 +48,7 @@
  ],
  "scenes": [
   {
+   "beat": "hook",
    "shot": "wide",
    "same_picture_as": 0,
    "visual": "maya sits on the floor of the dark corridor in teal scrubs, back against the wall beside the red-glowing operating room doors, fists clenched, jesus kneels beside her next to a mop bucket, lightning in the tall windows",
@@ -75,6 +76,7 @@
    "key_scene": true
   },
   {
+   "beat": "conflict",
    "shot": "close",
    "same_picture_as": 0,
    "visual": "jesus's face in three-quarter view, very close, calm serious dark eyes looking straight at the person beside him, lips gently closed, red emergency light on one cheek and cold blue on the other",
@@ -98,6 +100,7 @@
    "key_scene": false
   },
   {
+   "beat": "conflict",
    "shot": "close",
    "same_picture_as": 0,
    "visual": "maya's face very close, front view, eyes hard and dry, staring at nothing, jaw tight, lips closed, red light flickering on her skin",
@@ -123,6 +126,7 @@
    "key_scene": false
   },
   {
+   "beat": "conflict",
    "shot": "close",
    "same_picture_as": 2,
    "visual": "jesus's face in three-quarter view, very close, calm serious dark eyes looking straight at the person beside him, lips gently closed, red emergency light on one cheek and cold blue on the other",
@@ -146,6 +150,7 @@
    "key_scene": false
   },
   {
+   "beat": "build",
    "shot": "medium",
    "same_picture_as": 0,
    "visual": "maya leans forward in anger, three-quarter view, brows pulled down, eyes burning and wet, lips closed, red light behind her, blue window light on her shoulder",
@@ -171,6 +176,7 @@
    "key_scene": false
   },
   {
+   "beat": "build",
    "shot": "close",
    "same_picture_as": 2,
    "visual": "jesus's face in three-quarter view, very close, calm serious dark eyes looking straight at the person beside him, lips gently closed, red emergency light on one cheek and cold blue on the other",
@@ -194,6 +200,7 @@
    "key_scene": false
   },
   {
+   "beat": "build",
    "shot": "close",
    "same_picture_as": 0,
    "visual": "maya in close three-quarter view looking down at a worn blue hospital bracelet on her own wrist, held up near her chin, eyes filling with tears, lips gently closed, red light trembling on her skin",
@@ -213,6 +220,7 @@
    "key_scene": false
   },
   {
+   "beat": "build",
    "shot": "close",
    "same_picture_as": 7,
    "visual": "maya in close three-quarter view looking down at a worn blue hospital bracelet on her own wrist, held up near her chin, eyes filling with tears, lips gently closed, red light trembling on her skin",
@@ -236,6 +244,7 @@
    "key_scene": false
   },
   {
+   "beat": "build",
    "shot": "close",
    "same_picture_as": 2,
    "visual": "jesus's face in three-quarter view, very close, calm serious dark eyes looking straight at the person beside him, lips gently closed, red emergency light on one cheek and cold blue on the other",
@@ -261,6 +270,7 @@
    "key_scene": false
   },
   {
+   "beat": "payoff",
    "shot": "wide",
    "same_picture_as": 0,
    "visual": "maya strides toward us away from the wall, pulling up her surgical mask below her chin, red double doors glowing behind her, jesus standing in the background with the mop, lightning",
@@ -288,6 +298,7 @@
    "key_scene": true
   },
   {
+   "beat": "payoff",
    "shot": "medium",
    "same_picture_as": 0,
    "visual": "omar the nurse bursts out of the red-lit operating room door, out of breath, holding a police phone in one hand, wide urgent eyes, face large and front view, lips gently closed, warm light behind him",
@@ -313,6 +324,7 @@
    "key_scene": false
   },
   {
+   "beat": "payoff",
    "shot": "close",
    "same_picture_as": 0,
    "visual": "maya's face very close, front view, eyes wide in shock, brows up, surgical mask hanging under her chin, lips gently closed, warm light on one side",
@@ -338,6 +350,7 @@
    "key_scene": false
   },
   {
+   "beat": "payoff",
    "shot": "medium",
    "same_picture_as": 11,
    "visual": "omar the nurse bursts out of the red-lit operating room door, out of breath, holding a police phone in one hand, wide urgent eyes, face large and front view, lips gently closed, warm light behind him",
@@ -361,6 +374,7 @@
    "key_scene": false
   },
   {
+   "beat": "ending",
    "shot": "close",
    "same_picture_as": 0,
    "visual": "jonas lies against a white pillow, front view, bandage around his forehead, weak gentle smile, wet blue eyes looking up at us, lips gently closed, green monitor glow and warm lamp light",
@@ -384,6 +398,7 @@
    "key_scene": true
   },
   {
+   "beat": "ending",
    "shot": "close",
    "same_picture_as": 0,
    "visual": "maya's face very close, tears running down both cheeks, a trembling smile, looking down at someone, warm lamp light on her skin, lips gently closed",
@@ -401,6 +416,7 @@
    "key_scene": false
   },
   {
+   "beat": "ending",
    "shot": "wide",
    "same_picture_as": 0,
    "visual": "maya sits on the edge of the hospital bed holding the hand of jonas against her cheek, rain on the window, and by the open door only the mop bucket is left standing in warm light",

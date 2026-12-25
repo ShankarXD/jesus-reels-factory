@@ -2,7 +2,7 @@
 
 Writes, paints, voices, edits, checks and publishes 5-7 original animated Reels a day to one Facebook Page. It runs on GitHub Actions with your computer off.
 
-Each Reel is 40-60 seconds, set in today's world: one person in the worst minutes of their life, a running clock, Jesus beside them, and a twist that flips the first line. People talk, there is no narrator, and the shot changes every few seconds.
+Each Reel is 45-50 seconds, set in today's world, and follows one arc: hook (0-2 s), conflict (3-10 s), build (10-30 s), payoff (30-45 s), one last sentence worth sharing (45-50 s). Scripts that miss a beat are sent back to the writer. A narrator may tell the hook; after that only the people in the story talk.
 
 **Setup:** [docs/SETUP.md](docs/SETUP.md) | **Daily use and problems:** [docs/OPERATIONS.md](docs/OPERATIONS.md) | **Reach:** [docs/GROWTH.md](docs/GROWTH.md) | **Design:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 

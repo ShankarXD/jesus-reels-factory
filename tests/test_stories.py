@@ -212,7 +212,7 @@ def test_writer_repairs_a_rejected_draft_then_gives_up():
     bad, idea = {**SAMPLE, "caption": ""}, {"category": "emotional", "protagonist": "a", "setting": "b", "theme": "c", "twist": "d"}
     llm = FakeLLM(bad, SAMPLE, GOOD)
     assert StoryEngine(llm, CFG).write(kind="standalone", idea=idea)["hook"]
-    assert "caption is empty" in llm.prompts[1] and "No narrator" in llm.prompts[0]
+    assert "caption is empty" in llm.prompts[1] and "Beats: scene 1 is hook" in llm.prompts[0]
     with pytest.raises(ContentRejected):
         StoryEngine(FakeLLM(bad, bad, bad, bad), CFG).write(kind="standalone", idea=idea)
 
@@ -287,3 +287,30 @@ def test_small_slips_are_repaired_instead_of_rejected():
         sc["same_picture_as"] = 0
     story_validator.repair(many, CFG)
     assert sum(not sc["same_picture_as"] for sc in many["scenes"]) <= CFG["story.max_pictures"] and story_validator.check(many, CFG) == []
+
+
+# ---- story arc ----------------------------------------------------------------
+def test_the_sample_follows_the_arc():
+    at, total = story_validator.arc_times(SAMPLE["scenes"])
+    assert list(at) == list(story_validator.BEATS) and story_validator._arc(SAMPLE["scenes"]) == []
+    assert at["conflict"] <= 4 and at["build"] <= 14 and 40 <= total <= 56
+
+
+def test_a_script_without_a_real_arc_goes_back():
+    s = copy.deepcopy(SAMPLE["scenes"])
+    for sc in s[1:]:
+        sc["beat"] = "build"
+    assert "no conflict and no payoff" in story_validator._arc(s)[0]
+    s = copy.deepcopy(SAMPLE["scenes"])
+    s[0]["lines"][0]["text"] = "word " * 18
+    s[-3]["lines"][0]["text"] = "word " * 20
+    text = " ".join(story_validator._arc(s))
+    assert "two seconds" in text and "ONE sentence" in text
+
+
+def test_only_the_hook_may_be_narrated():
+    s = copy.deepcopy(SAMPLE)
+    s["scenes"][0]["lines"][0].update(speaker="narrator", text="Everyone in the village hated this man. But Jesus did something nobody expected.")
+    assert not any("narrator" in p for p in story_validator.check(s, CFG))
+    s["scenes"][4]["lines"][0]["speaker"] = "narrator"
+    assert any("narrator" in p for p in story_validator.check(s, CFG))

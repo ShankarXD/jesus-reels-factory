@@ -29,12 +29,13 @@ publishing:
 story:
   format: dialogue                  # dialogue (present day, two people talking) | narrated (voice-over storytelling)
   min_words: 85                     # for narrated use about 95-145 words
-  max_words: 135
+  max_words: 118
   scenes: [10, 16]
   max_pictures: 11                  # different pictures per Reel; the rest are cuts back to an earlier framing
   max_silent_scenes: 3
+  narrated_hooks: 0.4               # share of standalone stories whose first line is told by a narrator; the rest open with the person speaking
   max_jesus_share: 0.45             # Jesus listens more than he talks
-  duration: [38, 60]
+  duration: [42, 52]
   hard_duration: [30, 75]           # quality control rejects anything outside this
   max_revisions: 3
   min_review_score: 7
