@@ -222,10 +222,10 @@ def build_mix(cfg, timeline, scenes: list[dict], seed: int, out: Path) -> Path:
         f.writeframes((np.clip(mix, -1, 1) * 32767).astype("<i2").tobytes())
     norm = f"loudnorm=I={cfg['render.loudness']}:TP=-1.5:LRA=11"
     p = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(raw), "-af", norm + ":print_format=json", "-f", "null", "-"], capture_output=True, text=True)
-    m = re.search(r"\{[^{}]+\}\s*$", p.stderr)
+    m = re.findall(r"\{[^{}]*\"input_i\"[^{}]*\}", p.stderr)      # newer FFmpeg versions print more lines after the numbers
     if not m:
         raise PermanentError(f"loudness measurement failed: {p.stderr[-200:]}")
-    j = json.loads(m[0])
+    j = json.loads(m[-1])
     norm += f":measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-af", norm, "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", str(out)], check=True)
     raw.unlink()
