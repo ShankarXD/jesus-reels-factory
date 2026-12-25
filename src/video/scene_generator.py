@@ -25,14 +25,21 @@ def compose_prompt(scene: dict, cast: dict[str, dict], locations: dict[str, str]
         text = re.sub(rf"\b{re.escape(c['key'])}\b", c["name"], text)
     who = " ".join(f"{c['name']} is {clean(c['visual_dna'])}." if c["key"] != "jesus" else f"{clean(c['visual_dna'])}." for c in visible)
     refs = " ".join(f"Reference image {i} shows {cast[k]['name']}: keep exactly the same face, hair, build and clothing." for i, k in enumerate(with_refs))
-    return clean(f"{style['style']}. SCENE: {text} CHARACTERS: {who or 'No people in the frame.'} {refs} "
+    toon = cartoon(style)
+    return clean(f"{style['style']}. {toon} SCENE: {text} CHARACTERS: {who or 'No people in the frame.'} {refs} "
                  f"PLACE: {locations.get(scene['location'], '')} Time: {scene['time_of_day']}. Mood: {scene['mood']}. "
-                 f"{style['composition']} {style['avoid']}")
+                 f"{style['composition']} {style['avoid']} The whole picture, people and set, is made in one consistent look: {style['style']}.")
+
+
+def cartoon(style: dict) -> str:
+    """Without this the picture model slips into photographs as soon as a place or an older face is described in detail."""
+    return (f"Every person is {style.get('medium', 'a stylized 3D cartoon character')}: oversized head, large expressive cartoon eyes, exaggerated simple features, "
+            "clearly an animated cartoon and never a real human.")
 
 
 def portrait_prompt(c: dict, style: dict) -> str:
-    return clean(f"{style['style']}. Character reference portrait of one person, three-quarter view from the knees up, facing the camera, neutral relaxed pose, "
-                 f"plain soft warm-gray studio background, even light. {c['visual_dna']} {style['avoid']}")
+    return clean(f"{style['style']}. {cartoon(style)} Character design portrait of one cartoon person, three-quarter view from the knees up, facing the camera, neutral relaxed pose, "
+                 f"lips gently closed, plain soft warm-gray background, even light. {c['visual_dna']} {style['avoid']}")
 
 
 def motion_prompt(scene: dict) -> str:

@@ -78,7 +78,7 @@ class Config:
     def style_for(self, look: dict | None) -> dict:
         """Drawing instructions for one story."""
         name = (look or {}).get("style")
-        return {**self.style, "style": self.looks["art_styles"].get(name, self.style["style"])}
+        return {**self.style, **self.looks["art_styles"].get(name, {})}
 
     def caption_style(self, look: dict | None) -> dict:
         return next((c for c in self.looks["captions"] if c["font"] == (look or {}).get("font")), self.looks["captions"][0])

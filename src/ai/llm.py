@@ -78,7 +78,7 @@ class GeminiLLM(LLM):
                 "contents": [{"role": "user", "parts": [*({"inlineData": {"mimeType": "image/jpeg", "data": d}} for d in self.images), {"text": prompt}]}], "generationConfig": fmt}
 
     def _call(self, schema, system, prompt, role):
-        order = self.models if role != "reviewer" else self.models[1:] + self.models[:1]
+        order = self.models if role == "writer" else self.models[::-1]        # save the strongest models for writing
         last: Exception | None = None
         for model in order:
             for _ in range(2):

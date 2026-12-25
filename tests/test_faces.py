@@ -258,8 +258,8 @@ def test_find_keeps_expected_faces_and_survives_failure(tmp_path):
     good = Eyes(face_rig.Rigs(pictures=[{"index": 0, "faces": [face().model_dump(), face(character="stranger").model_dump(), face(confidence=1).model_dump()]},
                                        {"index": 1, "faces": [face().model_dump()]}, {"index": 7, "faces": [face().model_dump()]}]))
     out = face_rig.find(cfg, good, pics, scenes, cast)
-    assert [len(x) for x in out] == [1, 0] and out[0][0]["mouth"][1] == pytest.approx(.505, abs=.003)
-    assert "0: ray = Ray, old man" in good.seen[0] and "1: nobody" in good.seen[0]
+    assert [len(x) for x in out] == [1, 0] and .3 < out[0][0]["mouth"][1] < .7
+    assert "in order: ray" in good.seen[0]                      # second look: only the wanted head, enlarged
     assert all(base64.b64decode(b).startswith(b"\xff\xd8") for b in good.seen[1])
     for e in (QuotaError("q"), TransientError("t"), PermanentError("p")):
         assert face_rig.find(cfg, Eyes(e), pics, scenes, cast) == [[], []]

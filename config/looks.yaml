@@ -1,16 +1,13 @@
 # Every story gets its own combination of art style, Jesus design and caption style. A series keeps its combination in all parts.
 # Least recently used first, so neighbouring Reels never look alike.
-art_styles:
-  painterly: Painterly stylized 3D caricature from a premium animated feature film, bold simplified shapes, visible hand-painted brush texture on skin, hair and cloth, strong warm orange rim light against deep teal and violet shadow, soft bokeh
-  clay: Handmade stop-motion clay animation still, sculpted plasticine faces with fingerprints and small tool marks, real miniature set with wood, wire and fabric, tiny practical lamps, shallow macro depth of field
-  felt: Handcrafted felt and wool puppet animation still, needle-felted faces with fine loose fibres, stitched cotton clothing, cardboard and wood miniature set, soft window light
-  gouache: Stylized 3D characters rendered like thick gouache storybook paintings, flat confident shapes, dry-brush edges, limited palette of four colors, paper grain, big quiet areas of color
-  ink: Graphic-novel 3D animation still, expressive ink contour lines over painted 3D forms, halftone shadows, bold two-color lighting, offset print texture
-  watercolor: Delicate watercolor animation still with 3D depth, wet pigment blooms, visible cold-press paper, loose pencil underdrawing, luminous washes, soft morning light
-  woodcarved: Carved and hand-painted wooden puppet film still, visible chisel facets and wood grain on faces, chipped paint, theatrical miniature stage, single warm spotlight and long shadows
-  retro: Late 1960s inspired stylized 3D animation still, geometric simplified faces, textured sponge shading, mustard, brick, olive and cream palette, gentle film grain
-  papercut: Layered paper-cut diorama animation still, sculpted folded-paper faces with soft creases, stacked card layers with real shadows between them, backlit glowing windows
-  soft3d: Soft tactile 3D animated film still, rounded big-eyed characters with peach-fuzz skin and chunky knitwear, creamy pastel light, dusty air, cozy detailed sets
+art_styles:                          # medium = what every person in the picture IS; style = how the picture is made
+  painterly: {medium: a hand-painted 3D cartoon caricature, style: "Painterly 3D cartoon from an animated feature film, thick visible brush strokes on skin, hair and cloth, bold exaggerated shapes, strong warm orange rim light against deep teal and violet shadow, saturated colors, soft bokeh"}
+  gouache: {medium: a gouache-painted cartoon caricature, style: "Animated film frame painted in thick gouache, chunky dry-brush strokes, simple bold cartoon shapes, limited palette of four strong colors, paper grain, dramatic two-tone light"}
+  ink: {medium: a comic-book cartoon character with bold ink outlines, style: "Animated graphic-novel frame, thick expressive black ink outlines, painted cartoon forms, halftone shadows, bold red and blue two-color lighting"}
+  clay: {medium: a colorful plasticine clay puppet, style: "Stop-motion clay animation film still, chunky plasticine cartoon puppets with fingerprints, round clay eyes, tiny handmade miniature set, warm practical lamps, macro depth of field"}
+  soft3d: {medium: a soft rounded 3D cartoon character, style: "Colorful 3D animated family film still, smooth rounded cartoon characters, big glossy eyes, chunky knitwear, glowing cinematic light, rich color, dusty air"}
+  retro: {medium: a retro 1960s style cartoon character, style: "Retro 1960s animated film frame in 3D, geometric simplified cartoon faces, sponge texture shading, mustard, brick, teal and cream palette, strong shapes, film grain"}
+  felt: {medium: a needle-felted wool puppet with button-like eyes, style: "Stop-motion wool puppet film still, needle-felted cartoon puppets with fuzzy wool skin and yarn hair, stitched clothes, handmade cardboard and felt miniature set, cozy lamp light"}
 # All designs: respectful, Middle Eastern, kind, recognizable by manner rather than costume.
 jesus:
   terracotta: {voice: jesus, visual_dna: "a kind Middle Eastern man in his early thirties, round soft face, warm olive-brown skin, thick dark brown curls to his jaw, full rounded dark beard, large amber-brown eyes with laugh lines, stocky relaxed build, undyed oatmeal tunic with rolled sleeves, deep terracotta wool shawl, worn leather sandals"}

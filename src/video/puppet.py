@@ -55,15 +55,48 @@ class Puppet:
         self.fx, self.fy, self.rx, self.ry = rig["face"][0] * w, rig["face"][1] * h, rig["face"][2] * w, rig["face"][3] * h
         self.chin = max(rig["chin"] * h - self.my, self.hw * .7)
         self.eyes = [(e[0] * w, e[1] * h, max(3, e[2] * w * 1.12), max(3, e[3] * h * 1.15)) for e in rig["eyes"]]
+        self.eyes = self._find_eyes(self.eyes)
         self.phase = self.rng.uniform(0, 6.3, 4)
         self.blinks, t = [], self.rng.uniform(.6, 1.8)
         while t < 60:
             self.blinks.append(t)
             t += self.rng.uniform(1.8, 4.2)
-        self._mouth_grid()
+        self._mouth_grid(rig)
+
+    def _find_eyes(self, eyes):
+        """Accepts eyes only if both show the bright-dark-bright pattern of a real eye close to the reported place, and match each other.
+        Otherwise there is no blinking: a missing blink goes unnoticed, a wrong one ruins the shot."""
+        out = []
+        for ex, ey, rx, ry in eyes:
+            if rx < 10 or ry < 7:
+                return []
+            H, W = self.img.shape[:2]
+            m = int(rx * 2.4)
+            x0, x1, y0, y1 = int(max(0, ex - m)), int(min(W, ex + m)), int(max(0, ey - m)), int(min(H, ey + m))
+            if x1 - x0 < m or y1 - y0 < m:
+                return []
+            g = cv2.cvtColor(self.img[y0:y1, x0:x1], cv2.COLOR_RGB2GRAY).astype(np.float32)
+            a, b = max(3, int(rx * .5) | 1), max(3, int(ry * .75) | 1)
+            mean = cv2.blur(g, (a, b), borderType=cv2.BORDER_REPLICATE)
+            d = int(rx * .72)
+            side = np.minimum(np.roll(mean, d, 1), np.roll(mean, -d, 1))
+            ring = side - mean                                              # white of the eye left and right of a dark iris
+            ring[:, :d + 1] = ring[:, -d - 1:] = -99
+            yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+            r2 = ((xx - ex) / (rx * .8)) ** 2 + ((yy - ey) / (ry * .9)) ** 2
+            near = np.where(r2 < 1, ring - 6 * r2, -99)
+            i, j = np.unravel_index(int(near.argmax()), near.shape)
+            if ring[i, j] < 26 or r2[i, j] > .55:
+                return []
+            out.append((.4 * ex + .6 * (x0 + j), .4 * ey + .6 * (y0 + i), rx, ry))
+        if len(out) != 2:
+            return []
+        (ax, ay, ar, _), (bx, by, br, _) = out
+        gap = abs(bx - ax)
+        return out if gap > 1.7 * max(ar, br) and gap < 7 * min(ar, br) and abs(ay - by) < gap * .35 and .55 < ar / br < 1.8 else []
 
     # ---- mouth ---------------------------------------------------------------
-    def _mouth_grid(self):
+    def _mouth_grid(self, rig):
         H, W = self.img.shape[:2]
         rx, up, dn = self.hw * 2.6, self.hw * .8, self.chin * 1.75
         m = abs(math.sin(self.ang)) * rx
@@ -80,7 +113,7 @@ class Puppet:
         self.near = np.exp(-(self.u / (self.hw * 1.5)) ** 2 - (self.v / (self.hw * .9)) ** 2)
         hem = smooth((rx - np.abs(dx)) / (self.hw * .9)) * smooth((dy + up + m) / (self.hw * .5))      # nothing moves at the box border, so no seam shows
         self.jaw, self.near = self.jaw * hem, self.near * hem
-        ex, ey = np.mean([e[0] for e in self.eyes]), np.mean([e[1] for e in self.eyes])
+        ex, ey = np.mean([e[0] for e in rig["eyes"]]) * W, np.mean([e[1] for e in rig["eyes"]]) * H
         cx, cy, r = (ex + self.mx) / 2, (ey + self.my) / 2, max(4, self.hw * .5)      # skin around the nose shows the light on the face, a dark beard does not
         skin = self.img[int(max(0, cy - r)):int(cy + r), int(max(0, cx - r)):int(cx + r)].reshape(-1, 3)
         light = skin.mean(0) / max(float(skin.mean()), 1) * np.clip(float(skin.max(1).mean()) / 190, .5, 1.1) if len(skin) else np.ones(3)
@@ -129,14 +162,12 @@ class Puppet:
             arc = np.sqrt(np.clip(1 - ((xx - ex) / rx) ** 2, 0, 1))
             top, bot = ey - ry * arc, ey + ry * arc * .92
             lid = top + (bot - top) * c
-            lid_src = top - 2 - np.clip(lid - yy, 0, None) * .22          # the lid is the skin just above the eye, stretched down
-            skin = cv2.remap(self.img, xx, lid_src.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
-            y2 = int(max(1, ey - ry * 1.05))                              # lashes, brows and wrinkles above the eye must not be dragged over it
-            band = self.img[max(0, int(y2 - ry * .9)):y2, x0:x1].reshape(-1, 3)
-            under = self.img[int(min(H - 2, ey + ry * 1.25)):int(min(H, ey + ry * 1.7)) + 1, x0:x1].reshape(-1, 3)
-            tone = np.median(np.concatenate([band, under]), axis=0).astype(np.float32)
-            off = np.abs(skin - tone).max(2, keepdims=True)
-            skin = tone + (skin - tone) * np.clip(1 - (off - 12) / 26, 0, 1)
+            # the lid is cheek skin mirrored up from below the eye: brows, lashes and hair can never be dragged over it
+            low = ey + ry * 1.35 + np.clip(lid - yy, 0, None) * .5
+            skin = cv2.remap(self.img, xx, low.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+            under = self.img[int(min(H - 2, ey + ry * 1.3)):int(min(H, ey + ry * 2.1)) + 1, x0:x1].reshape(-1, 3)
+            tone = np.median(under, axis=0).astype(np.float32)
+            skin = tone + np.clip(skin - tone, -16, 16)
             skin *= (1 - .12 * np.clip((yy - top) / np.maximum(ry, 1), 0, 1))[..., None]
             a = (np.clip((yy - top) / 1.5, 0, 1) * np.clip((lid - yy) / 1.5, 0, 1) * (arc > .05))[..., None]
             roi = out[y0:y1, x0:x1].astype(np.float32)
