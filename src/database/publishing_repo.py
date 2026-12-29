@@ -5,6 +5,7 @@ from .models import Jsonb
 
 LOCK = 73020115     # any constant: serialises "is a slot due?" + "claim the item" across concurrent runs
 
+# The best one waiting goes first: the reviewer's viral score, a little extra for a next part viewers wait for and for waiting days.
 # Part N is eligible only when part N-1 is live on Facebook, unless the administrator approved a gap.
 ELIGIBLE = """
   from content_queue q
@@ -20,7 +21,8 @@ ELIGIBLE = """
    and (e.number = 1 or e.order_override or exists (
         select 1 from episodes p join publishing_history h on h.episode_id = p.id and h.state = 'published'
          where p.story_id = e.story_id and p.number = e.number - 1))
- order by q.id limit 1"""
+ order by coalesce((e.script->>'viral_score')::numeric, 70) + case when e.number > 1 then 6 else 0 end
+        + least(10, 2 * extract(epoch from (now() - q.created_at)) / 86400) desc, q.id limit 1"""
 
 DETAIL = """select e.id as episode_id, e.number, e.is_final, e.title, e.caption, s.id as story_id, s.title as story_title, s.kind,
                    v.storage_path, v.thumb_path, v.sha256, v.duration, q.id as queue_id, q.retry_count

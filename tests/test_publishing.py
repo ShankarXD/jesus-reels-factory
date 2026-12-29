@@ -19,6 +19,8 @@ from src.publishing.meta_client import MetaClient
 from src.publishing.publisher import Publisher, cleanup
 from src.scheduler.publishing_scheduler import day_slots, decide, plan
 
+TIMES = {"publishing.slots": ["07:00", "10:00", "12:30", "15:30", "18:30", "21:00"], "publishing.daily_target": 6, "publishing.min_gap_minutes": 70}   # the rules are tested on a fixed timetable, whatever settings.yaml says
+
 NOON = datetime(2026, 12, 28, 17, 0, tzinfo=UTC)          # 12:00 in New York: two slots have passed
 TOKEN = "EAAB-secret-page-token"
 
@@ -132,7 +134,7 @@ class World:
     def __init__(self, dsn, **cfg):
         self.repo = Repo(dsn)
         self.repo.q("truncate stories, settings, api_logs, publishing_schedule cascade")
-        self.cfg, self.graph, self.storage, self.notes, self.now = Config({"publishing.warmup": [], **cfg}), Graph(), Storage(), Notes(), NOON
+        self.cfg, self.graph, self.storage, self.notes, self.now = Config({**TIMES, "publishing.warmup": [], **cfg}), Graph(), Storage(), Notes(), NOON
         self.graph.clock = lambda: self.now
         self.meta = MetaClient(Http(transport=httpx.MockTransport(self.graph), sleep=lambda s: None), "PAGE", TOKEN)
 
@@ -316,7 +318,7 @@ def test_error_codes():
 
 
 def test_schedule_rules():
-    cfg = Config({"publishing.warmup": []})
+    cfg = Config({**TIMES, "publishing.warmup": []})
     at = lambda h, m=0, d=28: datetime(2026, 12, d, h, m, tzinfo=UTC) + timedelta(hours=5)     # New York winter time
     assert not decide(at(6, 59), cfg, [], None)[0] and decide(at(7), cfg, [], None)[0]
     assert not decide(at(9), cfg, [at(7)], None)[0]
@@ -528,7 +530,7 @@ def test_reject_command_cancels_at_facebook_first(w, monkeypatch, capsys):
 
 def test_daylight_saving_and_jitter():
     import random
-    cfg = Config({"publishing.warmup": []})
+    cfg = Config({**TIMES, "publishing.warmup": []})
     assert [day_slots(cfg, datetime(2027, 3, d).date(), None)[0].hour for d in (13, 14)] == [12, 11]        # 07:00 in New York before and after the change
     assert [day_slots(cfg, datetime(2027, 11, d).date(), None)[0].hour for d in (6, 7)] == [11, 12]
     assert plan(datetime(2027, 3, 14, 10, 0, tzinfo=UTC), cfg, [], None)[2] == datetime(2027, 3, 14, 11, 0, tzinfo=UTC)
@@ -536,3 +538,10 @@ def test_daylight_saving_and_jitter():
     when = {plan(NY(6), cfg, [], None, rng=random.Random(i))[2] for i in range(20)}
     assert len(when) > 10 and all(NY(7) <= t <= NY(7, 8) for t in when)
     assert plan(NY(6), cfg, [NY(6, 20, 27) + timedelta(hours=23, minutes=30)], None)[2] is None              # would be too close to the last Reel
+
+
+def test_the_best_waiting_reel_goes_first(w):
+    eps = [w.story(1, "standalone")[1][0] for _ in range(3)]
+    for e, v in zip(eps, (74, 93, 81), strict=True):
+        w.repo.q("update episodes set script = coalesce(script, '{}'::jsonb) || jsonb_build_object('viral_score', %s::numeric) where id=%s", v, e)
+    assert str(w.repo.peek_publishable(w.now)["episode_id"]) == str(eps[1])

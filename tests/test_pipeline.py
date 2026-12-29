@@ -16,6 +16,8 @@ from src.errors import QuotaError, TransientError
 from src.publishing.publisher import Publisher
 from src.storage import LocalStorage
 
+TIMES = {"publishing.slots": ["07:00", "10:00", "12:30", "15:30", "18:30", "21:00"], "publishing.daily_target": 6, "publishing.min_gap_minutes": 70}   # the rules are tested on a fixed timetable, whatever settings.yaml says
+
 SAMPLE = json.loads((Path(__file__).parent / "fixtures/sample_episode.json").read_text())
 RNG = random.Random(1)
 BANK = {k: [dict(id=f'{k}-{i}', who='w', where='p', problem='x', jesus_as='j', turn='t', theme='th', tone='funny' if i % 2 else 'tender', parts=4, cliffhangers=[]) for i in range(40)]
@@ -88,7 +90,7 @@ def world(dsn, tmp_path, monkeypatch):
         monkeypatch.setattr(mod, fn, write)
     monkeypatch.setattr(pl.renderer, "thumbnail", lambda cfg, im, t, out, style: write(cfg, out))
     monkeypatch.setattr(pl.video_validator, "validate", lambda *a: {"duration": 50.0, "width": 1080, "height": 1920})
-    cfg, notes, store = Config({"story.max_revisions": 0, "publishing.warmup": []}), Notes(), LocalStorage(tmp_path / "store")
+    cfg, notes, store = Config({**TIMES, "story.max_revisions": 0, "publishing.warmup": []}), Notes(), LocalStorage(tmp_path / "store")
     cfg.bank = BANK
     p = pl.Pipeline(repo, cfg, None, LLM(), store, Scenes(), notes)
     return repo, cfg, p, notes, store

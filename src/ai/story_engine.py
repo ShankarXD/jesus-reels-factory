@@ -158,5 +158,6 @@ Avoid being similar to these recent stories: {json.dumps(recent[:40], ensure_asc
                                 f"CONTEXT:\n{ctx}\n\nSCRIPT:\n{json.dumps(draft, ensure_ascii=False)}", role="reviewer")
         low = min(r.story_score, r.continuity_score, r.faith_score, r.dialogue_score, r.clarity_score, r.twist_score)
         if low >= self.cfg["story.min_review_score"]:
+            draft["viral_score"] = round((4 * r.story_score + 2 * r.clarity_score + 3 * r.twist_score + r.dialogue_score), 1)   # 0-100, decides which Reel goes out first
             return []
         return r.issues or [f"Overall quality is too low (story {r.story_score}, continuity {r.continuity_score}, faith {r.faith_score}, dialogue {r.dialogue_score}, clarity {r.clarity_score}, twist {r.twist_score})."]
