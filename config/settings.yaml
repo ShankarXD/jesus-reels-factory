@@ -16,9 +16,9 @@ queue:
 publishing:
   mode: auto                        # auto | approval | queue_only  (the database setting "publish_mode" wins)
   timezone: America/New_York
-  slots: ["07:00", "10:00", "12:30", "15:30", "18:30", "21:00"]
+  slots: ["07:00", "10:00", "13:00", "16:00", "19:00", "22:00"]
   daily_target: 6                   # hard ceiling per day (5-7 recommended)
-  min_gap_minutes: 70
+  min_gap_minutes: 120
   rolling_24h_cap: 25               # Meta's own limit is 30
   scheduling: native                # native (Facebook publishes at the exact slot time) | direct (posts when GitHub wakes up)
   lead_minutes: 90                  # hand the next Reel to Facebook this long before its slot
